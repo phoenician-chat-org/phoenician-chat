@@ -1,0 +1,20 @@
+{
+ "normalPin": "normal pin 1",
+ "duressPin": "duress pin 2",
+ "slotId": "557731bf79cfe5a7",
+ "drivers": [
+  "tox",
+  "simplex"
+ ],
+ "identities": {
+  "tox": "735f2c1a80f504748c075966cf4d66a3c7d39a475e19fbb980da515b7ac81fb0",
+  "simplex": "1f3becf2351f7cd2c1b929abbd11b761f89c34c0d527b33f40650075f83f2889"
+ },
+ "contact": "Zed",
+ "messages": 1,
+ "hardwareKeys": {
+  "ringkey-c8d5a018a1cf1878": "feac6c262651b82b99894a3061356dbb30e2320e1e69fd5de7ae0ed5a6ebaab7",
+  "decoy-unwrap": "d212732d7319d09c4ef7535d8d630046e95a8f1d279fc7c27e763f89ba6b80a3",
+  "history-879e705ec3cfb0a1": "3494754f2c606e1eb600f3d95bd73f76a5b772be2656d2ced4f8a1f6eabd58ab"
+ }
+}

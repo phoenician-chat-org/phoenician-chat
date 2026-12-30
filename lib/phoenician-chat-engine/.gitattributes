@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.pdf -text
+# Shell scripts run in Linux/WSL: never check them out with CRLF, even on
+# a Windows clone with core.autocrlf.
+*.sh text eol=lf
+android/gradlew text eol=lf
+android/libnode.sha256 text eol=lf
+test/fixtures/profile-pbkdf2/data/** -text
+test/fixtures/profile-envelope/data/** -text
+desktop/renderer/vendor/** -text
+test/fixtures/pdf/** -text
+test/fixtures/updates/** -text

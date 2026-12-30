@@ -1,0 +1,293 @@
+[
+  {
+    "id": "hybrid-key-exchange",
+    "claim": "Its keys stay secret as long as either half holds.",
+    "plain": "The key exchange combines ML-KEM with elliptic-curve Diffie-Hellman (ECDH). The keys it makes for a contact stay out of an attacker's reach if the attacker breaks one of the two, as long as the other holds.",
+    "attacker": "The attacker reads, changes and sends every handshake message. In the first check it may also learn every elliptic-curve private key at any time, which stands in for a quantum computer. In the second, ML-KEM is broken and every encapsulated secret leaks, and the elliptic-curve half has to hold alone.",
+    "gaps": [
+      "It holds once you and your contact compare safety numbers. Without that step, the proof says nothing. The app lets you skip the comparison.",
+      "The model treats ML-KEM and the elliptic curve as ideal, and it is the same for any key size. It shows the two halves are combined correctly, not that either one can't be broken, and it doesn't check the named algorithms. Tests check those.",
+      "It covers the keys the handshake makes, not message encryption, storage or the network's own encryption.",
+      "The keys are exposed if a device's contact record is read during the handshake. After both sides finish, a later read doesn't give them, unless the device's state was restored from an older copy.",
+      "A model is not the code. Implementation errors, side channels and whether the code matches the model are not shown. Key change, rollback and rejection handling were each checked on their own, not together."
+    ],
+    "lemmas": [
+      {
+        "name": "root_secrecy_compared",
+        "formula": "All eA eB n root #c #s #k.\n      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k\n    ==> (Ex #r. RevealSeed(eA) @ r)\n      | (Ex #r. RevealSeed(eB) @ r)\n      | (Ex #r. RevealPendingSeed(eA) @ r)\n      | (Ex #r. RevealPendingSeed(eB) @ r)",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      },
+      {
+        "name": "root_secrecy_compared_peer_seed_only",
+        "formula": "All eA eB n root #c #s #k.\n      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k\n    ==> (Ex #r. RevealSeed(eB) @ r)\n      | (Ex #r. RevealHeldSecret(eA) @ r)\n      | (Ex #r. RevealPendingSeed(eA) @ r)\n      | (Ex #r. RevealPendingSeed(eB) @ r)",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      },
+      {
+        "name": "root_secrecy_compared_classical",
+        "formula": "All eA eB n root #c #s #k.\n      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k\n    ==> (Ex #r. RevealEC(eA) @ r)\n      | (Ex #r. RevealEC(eB) @ r)\n      | (Ex #r. RevealPendingSeed(eA) @ r)\n      | (Ex #r. RevealPendingSeed(eB) @ r)",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "KEMBROKEN",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      },
+      {
+        "name": "root_secrecy_compared_kem_broken",
+        "formula": "All eA eB n root #c #s #k.\n      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k\n    ==> (Ex #r. RevealEC(eA) @ r)\n      | (Ex #r. RevealEC(eB) @ r)\n      | (Ex #r. RevealPendingSeed(eA) @ r)\n      | (Ex #r. RevealPendingSeed(eB) @ r)",
+        "flags": [
+          "KEMBROKEN"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "separate-key-per-contact",
+    "claim": "A separate key for each contact.",
+    "plain": "No two of your contacts end up with the same key. Each handshake makes its own key, shared only by the two people in it.",
+    "attacker": "The attacker reads, changes and sends every handshake message, and may learn any key or stored record of anyone, at any time. No such reveal is excused, and no safety-number comparison is assumed.",
+    "gaps": [
+      "It is about the keys each handshake makes. That a message opens only under its own contact's keys is checked by tests, not by this proof.",
+      "All contacts are stored in one encrypted vault, and your passphrase opens all of them.",
+      "If you add your own second profile as a contact, those two entries share one key, by design.",
+      "The model treats the cryptography as ideal. A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "no_unknown_key_share",
+        "formula": "All eA eB nA nB root #s #t.\n      Seeded(eA, nA, root) @ s & Seeded(eB, nB, root) @ t & not (eA = eB)\n    ==> nA = nB\n      & (Ex ecA kemA ecB kemB #i #j.\n          Created(eA, ecA, kemA) @ i & Created(eB, ecB, kemB) @ j\n        & ( nA = h(<'safety/v3', <ecA, h(kemA)>, <ecB, h(kemB)>>)\n          | nA = h(<'safety/v3', <ecB, h(kemB)>, <ecA, h(kemA)>>) ))",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "KEMBROKEN",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "keys-erased-after-exchange",
+    "claim": "After both sides finish, reading either device does not give the two root keys the exchange produced.",
+    "plain": "When the exchange completes, each app erases the private keys and secrets it used. What the apps keep afterwards does not lead back to the exchange's two root keys.",
+    "attacker": "The attacker reads, changes and sends every handshake message. It may also learn any elliptic-curve private key at any time, which stands in for a quantum computer. After both sides finish, it also reads what each app has stored about the contact.",
+    "gaps": [
+      "It holds once you and your contact compare safety numbers.",
+      "It holds only once both sides finished with the same keys, and only if neither app was restored from an older copy. A backup taken before that still holds the keys.",
+      "Against an attacker who has broken the elliptic curve, it needs ML-KEM to hold. With both broken, the check fails, as expected.",
+      "It is about the two root keys. The apps still hold message keys made from them.",
+      "Erasing removes the keys from the app's data. Deleted data may still be recoverable from the device's storage.",
+      "The model treats the cryptography as ideal. A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "k2_forward_secrecy",
+        "formula": "All eA eB n root #c #s #t #k.\n      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & Seeded(eB, n, root) @ t & K(root) @ k\n    ==> (Ex #r. RevealSeed(eA) @ r & #r < #s)\n      | (Ex #r. RevealSeed(eB) @ r & #r < #t)\n      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #s)\n      | (Ex #r. RevealPendingSeed(eB) @ r & #r < #t)\n      | (Ex #b. StepBack(eA) @ b)\n      | (Ex #b. StepBack(eB) @ b)",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      },
+      {
+        "name": "k2_encapsulated_secrets",
+        "formula": "All eA eB n root kA kemB ecB #c #s #t #e #cr #k.\n      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & Seeded(eB, n, root) @ t\n    & Encapsulated(eA, kA, kemB) @ e & Created(eB, ecB, kemB) @ cr & K(kA) @ k\n    ==> (Ex #r. RevealSeed(eB) @ r & #r < #t)\n      | (Ex #r. RevealHeldSecret(eA) @ r & #r < #s)\n      | (Ex #b. StepBack(eA) @ b)\n      | (Ex #b. StepBack(eB) @ b)",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      },
+      {
+        "name": "no_decapsulation_after_derivation",
+        "formula": "All e n root t x #d #j.\n      Derived(e, n, root, t) @ d & Decapsulated(e, x) @ j & #d < #j\n    ==> Ex #b. StepBack(e) @ b",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "KEMBROKEN",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "key-confirmation",
+    "claim": "An accepted confirmation tag means the other app reached the same keys",
+    "plain": "Each app sends a tag that only someone who reached the same keys can make. If your app accepts it, your contact's app computed the same keys as yours.",
+    "attacker": "The attacker reads, changes and sends every handshake message, and may learn any elliptic-curve private key.",
+    "gaps": [
+      "It holds once you and your contact compare safety numbers.",
+      "It doesn't hold if someone read one of the devices before your app accepted the tag, or read a device that was restored from an older copy.",
+      "With ML-KEM and the elliptic curve both broken, an attacker can forge the tag.",
+      "The app that finishes first starts using its keys before this tag arrives. If a tag doesn't match, the app warns you.",
+      "An earlier reply tag is not key confirmation. An attacker who has broken the elliptic curve can forge it and make a new contact fail to connect.",
+      "The model treats the cryptography as ideal. A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "confirmation_implies_peer_derived",
+        "formula": "All eA eB n root t #c #a.\n      Compared(eA, eB, n) @ c & AcceptedConfirmation(eA, n, root, t) @ a\n    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)\n      | (Ex #r. RevealSeed(eB) @ r)\n      | (Ex #r. RevealHeldSecret(eA) @ r)\n      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)\n      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      },
+      {
+        "name": "late_confirmation_implies_peer_derived",
+        "formula": "All eA eB n root t #c #a.\n      Compared(eA, eB, n) @ c & PeerConfirmed(eA, n, root, t) @ a\n    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)\n      | (Ex #r. RevealSeed(eB) @ r)\n      | (Ex #r. RevealHeldSecret(eA) @ r)\n      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)\n      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)",
+        "flags": [
+          "",
+          "KEYCHANGE",
+          "CONFIRMFIRST",
+          "REJECTION",
+          "STEPBACK",
+          "STEPBACK TOKENS"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "message-key-separation",
+    "claim": "One contact's keys do not open another contact's messages.",
+    "plain": "Each contact's messages are sealed with keys made from the root keys of that contact's handshake. Reading the records of your other contacts, on your device or theirs, does not give the keys to this contact's messages.",
+    "attacker": "The attacker reads, changes and sends every message, and may copy the stored keys of any other contact record, on either device, at any time.",
+    "gaps": [
+      "It assumes the handshake kept the root keys secret, as the handshake proofs show once you and your contact compare safety numbers. The two models are joined by a written argument, not checked by the prover.",
+      "All contacts are stored in one encrypted vault, and your passphrase opens all of them.",
+      "The model treats the cryptography as ideal, so it does not show that a message has one reading: a contact can craft a message that reads differently under two of their own keys.",
+      "A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "message_key_separation",
+        "formula": "All cA cB mk m #s #k.\n      Sent(cA, cB, mk, m) @ s & K(m) @ k\n    ==> (Ex #r. RevealState(cA) @ r)\n      | (Ex #r. RevealState(cB) @ r)",
+        "flags": [
+          ""
+        ]
+      }
+    ],
+    "results": "formal/messages-results.json"
+  },
+  {
+    "id": "message-secrecy-after-deletion",
+    "claim": "Once both devices have deleted a message's key, a later copy of either device does not open it.",
+    "plain": "Each message key is deleted on a schedule. After your app and your contact's app have both deleted it, what either app still holds does not give the key back, so a copy taken later does not read the message.",
+    "attacker": "The attacker reads, changes and sends every message, and may copy the stored keys of either device, or of any other contact record, at any time, before or after a deletion.",
+    "gaps": [
+      "It assumes the handshake kept the root keys secret, as the handshake proofs show once you and your contact compare safety numbers. The two models are joined by a written argument, not checked by the prover.",
+      "It says what holds after the deletion, not when the deletion happens. Tests check the schedule. Deletion needs the app to run.",
+      "A copy taken before the deletion reads the message.",
+      "A message you keep is protected by your passphrase only, not by this proof.",
+      "Deleted data may still be recoverable from the device's storage.",
+      "The model treats the cryptography as ideal. A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "message_secrecy_after_deletion",
+        "formula": "All cA cB mk m #s #k.\n      Sent(cA, cB, mk, m) @ s & K(m) @ k\n    ==> (Ex #r. RevealState(cA) @ r & (All #d. Deleted(cA, mk) @ d ==> #r < #d))\n      | (Ex #r. RevealState(cB) @ r & (All #d. Deleted(cB, mk) @ d ==> #r < #d))",
+        "flags": [
+          ""
+        ]
+      }
+    ],
+    "results": "formal/messages-results.json"
+  },
+  {
+    "id": "no-healing-after-state-copy",
+    "claim": "A copy of an unlocked device can read a message sent after the copy: the keys do not heal.",
+    "plain": "A contact's message keys are made one from the next. A copy of an unlocked device holds the current one, so whoever has the copy can make the keys that come after it and read a message sent later. No automatic key change locks the copy out.",
+    "attacker": "The attacker copies the receiving device's stored keys once, then only reads the messages.",
+    "gaps": [
+      "This is a limit, not a protection: it shows what an attacker with a copy can do.",
+      "The proof finds one message, sent after the copy under a key made after it, that the copy reads. That every later key follows from the copy is the same step repeated, argued in the model's notes, not proved key by key.",
+      "That the app never changes keys by itself is not proved here.",
+      "The model treats the cryptography as ideal. A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "no_healing_after_state_copy",
+        "formula": "Ex cA cB root mk m #r #h #s #k.\n      RevealState(cB) @ r & Derived(cB, root, mk) @ h & #r < #h\n    & Sent(cA, cB, mk, m) @ s & K(m) @ k & #r < #s\n    & (All c #x. RevealState(c) @ x ==> #x = #r)",
+        "flags": [
+          ""
+        ]
+      }
+    ],
+    "results": "formal/messages-results.json"
+  },
+  {
+    "id": "message-origin",
+    "claim": "A message that opens came from your contact or from someone holding the keys.",
+    "plain": "A message opens only under keys you share with that contact. If it opens, your contact sent it, or someone who had copied your device or your contact's device made it.",
+    "attacker": "The attacker reads, changes and sends every message, and may copy the stored keys of any contact record at any time.",
+    "gaps": [
+      "It assumes the handshake kept the root keys secret, as the handshake proofs show once you and your contact compare safety numbers. The two models are joined by a written argument, not checked by the prover.",
+      "The same message can open twice. A repeated message is flagged, not refused, and the proof does not say a message opens only once.",
+      "It does not cover a contact who crafts one message that opens under two of their own keys.",
+      "It does not say which of the two key holders made a message: messages are not signed.",
+      "The model treats the cryptography as ideal. A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "message_origin",
+        "formula": "All cB cA mk m #o.\n      Opened(cB, cA, mk, m) @ o\n    ==> (Ex #s. Sent(cA, cB, mk, m) @ s & #s < #o)\n      | (Ex #r. RevealState(cA) @ r & #r < #o)\n      | (Ex #r. RevealState(cB) @ r & #r < #o)",
+        "flags": [
+          ""
+        ]
+      }
+    ],
+    "results": "formal/messages-results.json"
+  },
+  {
+    "id": "no-signature-either-holder",
+    "claim": "Messages are not signed: either holder of the keys could have made one.",
+    "plain": "Your app checks that a message was sealed with keys you share with the contact, not who sealed it. With a copy of your device alone, someone can make a message that opens as your contact's, though your contact never sent it.",
+    "attacker": "The attacker copies the receiving device's stored keys, and no other record, and sends messages.",
+    "gaps": [
+      "This is a limit, not a protection: it shows that the receiver's own keys are enough to make such a message.",
+      "It is not a proof of deniability. That is a different kind of property, which this model does not check.",
+      "The model treats the cryptography as ideal. A model is not the code."
+    ],
+    "lemmas": [
+      {
+        "name": "no_signature_either_holder",
+        "formula": "Ex cB cA mk m #o #r.\n      Opened(cB, cA, mk, m) @ o\n    & not (Ex #s. Sent(cA, cB, mk, m) @ s)\n    & RevealState(cB) @ r\n    & (All c #x. RevealState(c) @ x ==> c = cB)",
+        "flags": [
+          ""
+        ]
+      }
+    ],
+    "results": "formal/messages-results.json"
+  }
+]

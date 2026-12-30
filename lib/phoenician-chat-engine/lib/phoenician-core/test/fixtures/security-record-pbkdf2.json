@@ -1,0 +1,37 @@
+{
+  "coreCommit": "b11c661",
+  "normalPin": "4821",
+  "duressPin": "7390",
+  "profileName": "Fixture",
+  "doc": {
+    "security": {
+      "salt": "7fce85d59fcc3cb649f6e51419b86b85",
+      "normalHash": "da3b33a25a5fe2ffffba4a04ac6ef7b62fe08803b4d78e2b510410681b05e9a3",
+      "duressHash": "ce7c9c92c6fd713eacfd859467420e96cd74efc0c63fcfe1a8549c036c6373c3",
+      "vaultSalt": "f3b781eb045c1926c0503f52a903c468"
+    },
+    "meta": {
+      "onboarded": true
+    },
+    "v": 1,
+    "seq": 5,
+    "duress": {
+      "phoenician": 1,
+      "type": "encrypted-duress-meta",
+      "iv": "pgpMNu2IZciEjM/n",
+      "ciphertext": "A118x/xEsS2Q54/dj5UAYT8rwHUVYZmp/TWISThwLV87CgkFV0nZN13I7JI54B5T8X7NbsbjZFYs9BKOxf58oBX1ipIkZSITrFmwr7lasr8="
+    },
+    "historyKey": {
+      "phoenician": 1,
+      "type": "encrypted-history-key",
+      "iv": "vOPQEWmM34Fa4IFm",
+      "ciphertext": "DREdOrmyvrPCeC3GgG0R1I1xSalvGk2DDESOC6NDY6UttzHGkmqBRyPvMbWMNlGCkpwfWkuxFXZXMBVjk/SuBhXVZxqTryEi//KlmIXu7Z0="
+    },
+    "profile": {
+      "phoenician": 1,
+      "type": "encrypted-profile",
+      "iv": "mo77142oJJsuWJEZ",
+      "ciphertext": "4eQbGd/gc2lYj3S4lrc1esvFX0c0K57yIA1no/qeu4z4zgL2lvTaP8Yhvc//e0gZ8XPq5pNDTZ5SnyyvrS9VqphzJzCaikUdA6fRueKRim0="
+    }
+  }
+}

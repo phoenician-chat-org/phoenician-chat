@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+cc_library(
+    name = "scenario_framework",
+    testonly = True,
+    srcs = ["framework/framework.c"],
+    hdrs = ["framework/framework.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//c-toxcore/auto_tests:check_compat",
+        "//c-toxcore/testing:misc_tools",
+        "//c-toxcore/toxcore",
+        "//c-toxcore/toxcore:attributes",
+        "//c-toxcore/toxcore:ccompat",
+        "//c-toxcore/toxcore:crypto_core",
+        "//c-toxcore/toxcore:mono_time",
+        "//c-toxcore/toxcore:network",
+        "//c-toxcore/toxcore:os_random",
+        "//c-toxcore/toxcore:tox",
+        "//c-toxcore/toxcore:tox_dispatch",
+    ],
+)
+
+# Scenarios that occasionally exceed the 5s "small" timeout under contention.
+_MEDIUM_SCENARIOS = [
+    "scenario_conference_av_test.c",
+    "scenario_overflow_recvq_test.c",
+    "scenario_tox_many_tcp_test.c",
+    "scenario_tox_many_test.c",
+    "scenario_toxav_many_test.c",
+]
+
+[cc_test(
+    name = src[len("scenario_"):-2],
+    size = "medium" if src in _MEDIUM_SCENARIOS else "small",
+    srcs = [src],
+    deps = [
+        ":scenario_framework",
+        "//c-toxcore/toxav",
+        "//c-toxcore/toxcore",
+        "//c-toxcore/toxcore:tox",
+    ],
+) for src in glob(["scenario_*_test.c"])]

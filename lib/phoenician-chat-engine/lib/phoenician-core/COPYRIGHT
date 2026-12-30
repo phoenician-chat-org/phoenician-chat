@@ -1,0 +1,24 @@
+Phoenician core
+Copyright (C) 2026 Phoenician Chat LLC
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version (SPDX: GPL-3.0-or-later).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+details. A copy of the license is in the file LICENSE.
+
+Third-party components keep their own licenses: see js/lib/vendor/NOTICE.md
+and fonts/OFL.txt.
+
+Additional terms under section 7 of the GNU General Public License
+-------------------------------------------------------------------
+
+(e) This license grants no rights under trademark law to use the names
+    "Phoenician" or "phoenician.chat", or any Phoenician logo or wordmark,
+    except as needed to describe the origin of the work and to reproduce
+    the notices in this file. A modified version you distribute must not
+    use these names or marks as its own name or brand.

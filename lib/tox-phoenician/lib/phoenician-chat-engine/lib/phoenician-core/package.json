@@ -1,0 +1,20 @@
+{
+  "name": "phoenician-core",
+  "version": "1.1.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "Shared core of the Phoenician app: the contact handshake (ECDH P-384 with ML-KEM-1024), message encryption (AES-256-GCM under keys that are deleted with time), safety numbers and encrypted storage.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=89"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  },
+  "dependencies": {
+    "zxcvbn": "^4.4.2"
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phoenician</string>
+    <string name="notification_title">Phoenician</string>
+    <string name="halves_hint">While connected to Tor, you will have a separate pair of SimpleX and Tox IDs. You will not share contacts, addresses, and conversations with your non-Tor connected profile.</string>
+    <string name="scan_denied">No camera access. You can paste their link or Tox ID instead.</string>
+    <string name="scan_unavailable">No camera found. You can paste their link or Tox ID instead.</string>
+    <string name="transport_service_reason">Keeps a chat connection open while the user has notifications enabled; there is no push server.</string>
+</resources>

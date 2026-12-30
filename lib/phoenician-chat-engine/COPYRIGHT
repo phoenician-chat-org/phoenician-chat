@@ -1,0 +1,31 @@
+Phoenician chat engine
+Copyright (C) 2026 Phoenician Chat LLC
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version (SPDX: GPL-3.0-or-later).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+details. A copy of the license is in the file LICENSE.
+
+This applies to the whole program as distributed, including the Phoenician
+core code bundled under lib/phoenician-core/. A build that also carries a
+network driver under another license (the Tox driver is GPL-3.0-only, the
+SimpleX driver AGPL-3.0-only) is conveyed on that license's terms as a
+whole.
+
+pdf.js under desktop/renderer/vendor/pdfjs-4.2.67/ is Mozilla Foundation
+code under the Apache License 2.0 (its LICENSE file there); see
+THIRD-PARTY-NOTICES.md.
+
+Additional terms under section 7 of the GNU General Public License
+-------------------------------------------------------------------
+
+(e) This license grants no rights under trademark law to use the names
+    "Phoenician" or "phoenician.chat", or any Phoenician logo or wordmark,
+    except as needed to describe the origin of the work and to reproduce
+    the notices in this file. A modified version you distribute must not
+    use these names or marks as its own name or brand.

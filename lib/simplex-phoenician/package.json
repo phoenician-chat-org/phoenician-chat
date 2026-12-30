@@ -1,0 +1,29 @@
+{
+  "name": "simplex-phoenician",
+  "version": "0.7.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Linux chat over SimpleX, with every message sealed and encoded as a Phoenician v3 message.",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "simplex-phoenician": "terminal/main.js"
+  },
+  "scripts": {
+    "start": "node terminal/main.js",
+    "desktop": "electron desktop/main.js",
+    "fetch:libsimplex": "scripts/fetch-libsimplex.sh",
+    "build:native": "cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release && cmake --build build/native -j",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=74 --test-coverage-exclude=\"lib/**\" --test-coverage-exclude=\"test/**\" --test-coverage-exclude=\"scripts/**\" \"test/**/*.test.mjs\"",
+    "package:terminal": "node scripts/package-terminal.mjs",
+    "package:appimage": "node scripts/package-appimage.mjs",
+    "package:source": "node scripts/package-source.mjs",
+    "package:upstream-source": "scripts/package-upstream-source.sh"
+  },
+  "devDependencies": {
+    "electron": "^44.1.0",
+    "electron-builder": "^26.18.0"
+  }
+}

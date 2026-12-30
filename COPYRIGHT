@@ -1,0 +1,58 @@
+Phoenician
+Copyright (C) 2026 Phoenician Chat LLC
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by the
+Free Software Foundation, version 3 of the License only
+(SPDX: AGPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+details. A copy of the license is in the file LICENSE.
+
+Bundled works and why the whole is AGPL-3.0-only
+------------------------------------------------
+
+This program is a combined work of its own files and three bundled works,
+each of which keeps its own license for its own part:
+
+- the Phoenician chat engine under lib/phoenician-chat-engine/, with the
+  Phoenician core under lib/phoenician-chat-engine/lib/phoenician-core/:
+  GPL-3.0-or-later;
+- the Tox driver from Tox Phoenician under lib/tox-phoenician/:
+  GPL-3.0-only;
+- the SimpleX driver from SimpleX Phoenician under lib/simplex-phoenician/:
+  AGPL-3.0-only.
+
+Section 13 of the GNU General Public License, version 3, permits combining
+a GPL-3.0 work with a work under version 3 of the GNU Affero General Public
+License and conveying the result; the GPL-3.0 parts keep their terms, and
+section 13 of the AGPL-3.0 (interaction through a network) applies to the
+combination as such. The SimpleX driver is AGPL-3.0-only, so the program as
+a whole is conveyed under AGPL-3.0-only, the license of this repository's
+own files. The copies of Phoenician core that the driver repositories pin
+under their own lib/ directories are the same core commit as the engine's
+and carry the same license.
+
+Third-party components keep their own licenses. "Tox" names the Tox
+protocol and network, and "SimpleX" names the SimpleX Chat software and
+network, that this program uses; this program is not made or endorsed by
+the TokTok project or by SimpleX Chat Ltd.
+
+Additional terms under section 7 of the GNU Affero General Public License
+-------------------------------------------------------------------------
+
+(e) This license grants no rights under trademark law to use the names
+    "Phoenician", "Tox Phoenician", "SimpleX Phoenician" or
+    "phoenician.chat", or any Phoenician logo or wordmark, including the
+    stele letter marks in art/, except as needed to describe the origin of
+    the work and to reproduce the notices in this file. A modified version
+    you distribute must not use these names or marks as its own name or
+    brand.
+
+Source code
+-----------
+
+The complete corresponding source code for each release is published next
+to that release's packages.

@@ -1,0 +1,299 @@
+{
+  "model": "formal/v6.spthy",
+  "sha256": "caafd5bdbe365eae6f8534a581c5b4fe948e2664239f2e9c245f812333a96483",
+  "tamarin": "1.12.0",
+  "maude": "3.5.1",
+  "date": "2026-12-20",
+  "rows": [
+    {
+      "lemma": "root_secrecy_compared",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_peer_seed_only",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_peer_seed_only",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_peer_seed_only",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_peer_seed_only",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_peer_seed_only",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_peer_seed_only",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_classical",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_classical",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_classical",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_classical",
+      "flags": "KEMBROKEN",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_classical",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_classical",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_classical",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "root_secrecy_compared_kem_broken",
+      "flags": "KEMBROKEN",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_unknown_key_share",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_unknown_key_share",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_unknown_key_share",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_unknown_key_share",
+      "flags": "KEMBROKEN",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_unknown_key_share",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_unknown_key_share",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_unknown_key_share",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_forward_secrecy",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_forward_secrecy",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_forward_secrecy",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_forward_secrecy",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_forward_secrecy",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_forward_secrecy",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_encapsulated_secrets",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_encapsulated_secrets",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_encapsulated_secrets",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_encapsulated_secrets",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_encapsulated_secrets",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "k2_encapsulated_secrets",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_decapsulation_after_derivation",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_decapsulation_after_derivation",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_decapsulation_after_derivation",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_decapsulation_after_derivation",
+      "flags": "KEMBROKEN",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_decapsulation_after_derivation",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_decapsulation_after_derivation",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_decapsulation_after_derivation",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "confirmation_implies_peer_derived",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "confirmation_implies_peer_derived",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "confirmation_implies_peer_derived",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "confirmation_implies_peer_derived",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "confirmation_implies_peer_derived",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "confirmation_implies_peer_derived",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    },
+    {
+      "lemma": "late_confirmation_implies_peer_derived",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "late_confirmation_implies_peer_derived",
+      "flags": "KEYCHANGE",
+      "result": "verified"
+    },
+    {
+      "lemma": "late_confirmation_implies_peer_derived",
+      "flags": "CONFIRMFIRST",
+      "result": "verified"
+    },
+    {
+      "lemma": "late_confirmation_implies_peer_derived",
+      "flags": "REJECTION",
+      "result": "verified"
+    },
+    {
+      "lemma": "late_confirmation_implies_peer_derived",
+      "flags": "STEPBACK",
+      "result": "verified"
+    },
+    {
+      "lemma": "late_confirmation_implies_peer_derived",
+      "flags": "STEPBACK TOKENS",
+      "result": "verified"
+    }
+  ]
+}

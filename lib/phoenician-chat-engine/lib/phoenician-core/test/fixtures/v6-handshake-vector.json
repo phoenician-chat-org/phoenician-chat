@@ -1,0 +1,39 @@
+{
+ "source": "Fixed v6 handshake vector: P-384 keys and ML-KEM-1024 seeds drawn once at random; each side encapsulates to the other with its encapsulationRandomness as ML-KEM's m; expected values computed with node:crypto (diffieHellman, SHA-384, hkdfSync) by test/helpers/v6-reference.mjs",
+ "alice": {
+  "privateJwk": {
+   "kty": "EC",
+   "crv": "P-384",
+   "x": "Ju4I7R0KGGvgz2Ct6GXtc-vDVAt1fm_t14g2_s-C1QYq9uc_HXFVdkmTDAU0jouJ",
+   "y": "2T-l9vpF752MUnQ4cljuWLVwXvtXLKlJyDl9uQ-sN_tFBuJtLHmwLfQC7h90sey7",
+   "d": "lQ3scaBcpKDeFQFyCgFbPKd9_hf5c1PRXwdDjeuf68UxRKS3_5FFtJij9p9vyF7L"
+  },
+  "kemSeed": "d9be70b2bd7caf936728f993e6cdcd354a8e7e6c274ff4ac494b3cd1b65e377a1c564e284ef3c49533c9b0fb5f833a79202aa83c47db6de654c26713743b7fd3",
+  "encapsulationRandomness": "ba4237e9d3a5c56cf3ab3e54bad1d23d88a99c5a7c19feced6e17114eb4c5973",
+  "kemPublicKeySha384": "efedf971c1aa4e1c0a07401caf870f5682cbae96a6e5d6acfb0a20dc440951da28aec49b7e203bc4daf4f0e78922feb4",
+  "ciphertextToThisSideSha384": "55935b0c1a94e47ab58e8fced3070c308fbdbf7ea44c3aa7c6882bda91fb3e76b0b25bf86ab29781daa6d1fb80dda974",
+  "secretToThisSide": "b321285886818a395a9e710680b26e5beb8f671c0135708b407bbebf0da5e67a"
+ },
+ "bob": {
+  "privateJwk": {
+   "kty": "EC",
+   "crv": "P-384",
+   "x": "cyLCVe4Syo-wo1o1R_DewENNNUY4Zx_fiTvbQoGT4SdphodB2XAo6uW9DqSaUgGJ",
+   "y": "lPa9jibuuKN1QzmU0f3dij5EbwQBjMluJh-dsEE4dhvRGCRq8m1Ck-c-9dqS2QV4",
+   "d": "Q1KtQE4g6FLpo9dXyK1KB5hpf4Jxu7f8Plq7jYGsgPiYrdfmkdKfxp8ZRgTQeqpw"
+  },
+  "kemSeed": "4b110d9d0a5037fdd6d9b952d8dc647f5f1fc6cc5041e1e6bc1207ec9408dda16cf8adea16f0f31fef87661517068fef1a2140f4feaa6ed137edec741525e169",
+  "encapsulationRandomness": "8ab2e2a35fadb6320a2e7c383f193f1f1c298201bcb1c1a2602974e87cc10ef1",
+  "kemPublicKeySha384": "994d7a65145b87365f80bb7649eae0ee4d6f31abbfb8f1670ad65f2eb23cb80bc72df11eb7f85187ed2015d9b2203317",
+  "ciphertextToThisSideSha384": "7882eab6ac70479c5872e5e49aa27d70b900db803cd58b34d5510795232646d64a555ab7e6e6098e935950781d5af044",
+  "secretToThisSide": "63dbefb19ac09bdd80fc78aa68d326e86a4894ffb916028c06aa0517bed328a8"
+ },
+ "expected": {
+  "aliceIsLower": true,
+  "ecdh": "eba2b0ece794b0d77d8cbee6c5d0818cc005aa4afa61fb0a20e12d1797bf0fc1c615335664e97a606ff5e750e8f37ea8",
+  "transcript": "4a1753907a77f2b6e05f5c5fce18c2bcecd8a8ea443b654468a8961597e82feb6423d413b9d30b69e8d041c69af24d85",
+  "lowerRoot": "1e5b4a1722635be72f3d98ded6aa4c349efe848515e89e853fb6a7249aa22cde",
+  "higherRoot": "69e29d20fc2477e780a67320d71fcd588cf9d9ae94fb7d8843036da44557b156",
+  "confirmKey": "3fe3d53368ebf36fd5d4a77b556d10b62333d8fbfe827ef25edace0db9e0b0d5"
+ }
+}

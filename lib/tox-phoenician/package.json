@@ -1,0 +1,28 @@
+{
+  "name": "tox-phoenician",
+  "version": "0.6.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "description": "Chat over Tox for Linux and Android, with every message sealed and encoded as a Phoenician message.",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "tox-phoenician": "terminal/main.js"
+  },
+  "scripts": {
+    "start": "node terminal/main.js",
+    "desktop": "electron desktop/main.js",
+    "build:native": "cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release && cmake --build build/native -j",
+    "update-nodes": "node scripts/update-nodes.mjs",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=84 --test-coverage-exclude=\"lib/**\" --test-coverage-exclude=\"test/**\" \"test/**/*.test.mjs\"",
+    "package:terminal": "node scripts/package-terminal.mjs",
+    "package:appimage": "node scripts/package-appimage.mjs",
+    "package:source": "node scripts/package-source.mjs"
+  },
+  "devDependencies": {
+    "electron": "^44.1.0",
+    "electron-builder": "^26.18.0"
+  }
+}

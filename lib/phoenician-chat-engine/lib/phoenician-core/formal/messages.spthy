@@ -1,0 +1,164 @@
+/* What each rule, restriction and lemma stands for: formal/README.md, section messages.spthy */
+theory phoenician_messages
+begin
+
+builtins: hashing, symmetric-encryption
+
+restriction cursor_is_revealed_only_while_current:
+  "All c root ck #r #s. RevealedCursor(c, root, ck) @ r & StepFrom(c, ck) @ s ==> #r < #s"
+
+restriction held_key_is_revealed_only_while_held:
+  "All c root mk #r #d. RevealedHeld(c, root, mk) @ r & Deleted(c, mk) @ d ==> #r < #d"
+
+restriction held_key_is_used_only_while_held:
+  "All c mk #u #d. UsedKey(c, mk) @ u & Deleted(c, mk) @ d ==> #u < #d"
+
+tactic: cursor_last
+presort: s
+deprio:
+  regex "(Cursor|CursorKey|ChainKey)\("
+
+rule Pair_contacts:
+  [ Fr(~a), Fr(~b), Fr(~rootAB), Fr(~rootBA) ]
+  --[ Paired(~a, ~b) ]->
+  [ !Record(~a, ~b, 'send', ~rootAB)
+  , !Record(~a, ~b, 'receive', ~rootBA)
+  , !Record(~b, ~a, 'send', ~rootBA)
+  , !Record(~b, ~a, 'receive', ~rootAB)
+  , ToSeed(~a, 'send', ~rootAB)
+  , ToSeed(~a, 'receive', ~rootBA)
+  , ToSeed(~b, 'send', ~rootBA)
+  , ToSeed(~b, 'receive', ~rootAB) ]
+
+rule Seed_chains:
+  let ckH = h(<'chain', h(<'class', 'h', root>)>)
+      ckD = h(<'chain', h(<'class', 'd', root>)>)
+      ckW = h(<'chain', h(<'class', 'w', root>)>)
+  in
+  [ ToSeed(c, dir, root) ]
+  --[ Seeded(c, dir, root)
+    , ChainKey(c, root, ckH)
+    , ChainKey(c, root, ckD)
+    , ChainKey(c, root, ckW) ]->
+  [ Cursor(c, dir, 'h', root, ckH), !CursorKey(c, dir, 'h', root, ckH)
+  , Cursor(c, dir, 'd', root, ckD), !CursorKey(c, dir, 'd', root, ckD)
+  , Cursor(c, dir, 'w', root, ckW), !CursorKey(c, dir, 'w', root, ckW) ]
+
+rule Step:
+  let next = h(<'next', ck>)
+      mk = h(<'msg', ck>)
+  in
+  [ Cursor(c, dir, cls, root, ck) ]
+  --[ StepFrom(c, ck)
+    , ChainKey(c, root, next)
+    , Derived(c, root, mk) ]->
+  [ Cursor(c, dir, cls, root, next), !CursorKey(c, dir, cls, root, next)
+  , Held(c, mk), !HeldKey(c, dir, cls, root, mk) ]
+
+rule Delete:
+  [ Held(c, mk) ]
+  --[ Deleted(c, mk) ]->
+  [ ]
+
+rule Send:
+  [ !Record(cA, cB, 'send', root)
+  , !HeldKey(cA, 'send', cls, root, mk)
+  , Fr(~n), Fr(~m) ]
+  --[ Sent(cA, cB, mk, ~m)
+    , UsedKey(cA, mk) ]->
+  [ Out(senc(<~n, ~m>, mk)) ]
+
+rule Open:
+  [ !Record(cB, cA, 'receive', root)
+  , !HeldKey(cB, 'receive', cls, root, mk)
+  , In(senc(<n, m>, mk)) ]
+  --[ Opened(cB, cA, mk, m)
+    , UsedKey(cB, mk) ]->
+  [ ]
+
+rule Reveal_cursor:
+  [ !Record(c, peer, dir, root)
+  , !CursorKey(c, dir, cls, root, ck) ]
+  --[ RevealState(c)
+    , RevealedCursor(c, root, ck) ]->
+  [ Out(ck) ]
+
+rule Reveal_held:
+  [ !Record(c, peer, dir, root)
+  , !HeldKey(c, dir, cls, root, mk) ]
+  --[ RevealState(c)
+    , RevealedHeld(c, root, mk) ]->
+  [ Out(mk) ]
+
+lemma chain_key_names_one_root [reuse, use_induction]:
+  "All c c2 root root2 ck #i #j.
+      ChainKey(c, root, ck) @ i & ChainKey(c2, root2, ck) @ j
+    ==> root = root2"
+
+lemma chain_key_known_only_after_cursor_copy [reuse, use_induction]:
+  "All c root ck #i #k.
+      ChainKey(c, root, ck) @ i & KU(ck) @ k
+    ==> Ex c2 ck2 #r. RevealedCursor(c2, root, ck2) @ r & #r < #k
+          & (All #s. StepFrom(c2, ck) @ s ==> #r < #s)"
+
+lemma message_key_names_its_chain_key [reuse]:
+  "All c root ck #i.
+      Derived(c, root, h(<'msg', ck>)) @ i
+    ==> Ex #j. ChainKey(c, root, ck) @ j & #j < #i"
+
+lemma message_key_known_only_after_copy [reuse, heuristic={cursor_last}]:
+  "All c root mk #i #k.
+      Derived(c, root, mk) @ i & KU(mk) @ k
+    ==> (Ex c2 #r. RevealedHeld(c2, root, mk) @ r & #r < #k
+           & (All #d. Deleted(c2, mk) @ d ==> #r < #d))
+      | (Ex c2 ck2 #r. RevealedCursor(c2, root, ck2) @ r & #r < #k
+           & (All #d. Deleted(c2, mk) @ d ==> #r < #d))"
+
+lemma exec_message_opens [hide_lemma=message_key_names_its_chain_key]:
+  exists-trace
+  "Ex cA cB mk m #s #o.
+      Sent(cA, cB, mk, m) @ s & Opened(cB, cA, mk, m) @ o
+    & not (Ex c #r. RevealState(c) @ r)"
+
+lemma message_key_separation [hide_lemma=message_key_names_its_chain_key]:
+  "All cA cB mk m #s #k.
+      Sent(cA, cB, mk, m) @ s & K(m) @ k
+    ==> (Ex #r. RevealState(cA) @ r)
+      | (Ex #r. RevealState(cB) @ r)"
+
+lemma message_secrecy_after_deletion [hide_lemma=message_key_names_its_chain_key]:
+  "All cA cB mk m #s #k.
+      Sent(cA, cB, mk, m) @ s & K(m) @ k
+    ==> (Ex #r. RevealState(cA) @ r & (All #d. Deleted(cA, mk) @ d ==> #r < #d))
+      | (Ex #r. RevealState(cB) @ r & (All #d. Deleted(cB, mk) @ d ==> #r < #d))"
+
+lemma exec_copy_after_deletion [hide_lemma=message_key_names_its_chain_key]:
+  exists-trace
+  "Ex cA cB mk m #s #da #db #r.
+      Sent(cA, cB, mk, m) @ s
+    & Deleted(cA, mk) @ da & Deleted(cB, mk) @ db
+    & RevealState(cB) @ r & #da < #r & #db < #r"
+
+lemma no_healing_after_state_copy [hide_lemma=message_key_names_its_chain_key]:
+  exists-trace
+  "Ex cA cB root mk m #r #h #s #k.
+      RevealState(cB) @ r & Derived(cB, root, mk) @ h & #r < #h
+    & Sent(cA, cB, mk, m) @ s & K(m) @ k & #r < #s
+    & (All c #x. RevealState(c) @ x ==> #x = #r)"
+
+lemma message_origin [heuristic={cursor_last}]:
+  "All cB cA mk m #o.
+      Opened(cB, cA, mk, m) @ o
+    ==> (Ex #s. Sent(cA, cB, mk, m) @ s & #s < #o)
+      | (Ex #r. RevealState(cA) @ r & #r < #o)
+      | (Ex #r. RevealState(cB) @ r & #r < #o)"
+
+lemma no_signature_either_holder [hide_lemma=message_key_names_its_chain_key]:
+  exists-trace
+  "Ex cB cA mk m #o #r.
+      Opened(cB, cA, mk, m) @ o
+    & not (Ex #s. Sent(cA, cB, mk, m) @ s)
+    & RevealState(cB) @ r
+    & (All c #x. RevealState(c) @ x ==> c = cB)"
+
+end

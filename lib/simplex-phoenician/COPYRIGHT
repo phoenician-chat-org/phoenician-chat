@@ -1,0 +1,38 @@
+SimpleX Phoenician
+Copyright (C) 2026 Phoenician Chat LLC
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by the
+Free Software Foundation, version 3 of the License only
+(SPDX: AGPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+details. A copy of the license is in the file LICENSE.
+
+This applies to the whole program as distributed, including the Phoenician
+chat engine and core code bundled under lib/phoenician-chat-engine/ (each
+also published on its own under GPL-3.0-or-later, which allows them to be
+conveyed as part of this AGPL-3.0-only work). Third-party components keep
+their own licenses; see THIRD-PARTY-NOTICES.md. "SimpleX" names the SimpleX
+Chat software and network this program uses; this program is not made or
+endorsed by SimpleX Chat Ltd.
+
+Additional terms under section 7 of the GNU Affero General Public License
+-------------------------------------------------------------------------
+
+(e) This license grants no rights under trademark law to use the names
+    "Phoenician", "SimpleX Phoenician" or "phoenician.chat", or any
+    Phoenician logo or wordmark, except as needed to describe the origin of
+    the work and to reproduce the notices in this file. A modified version
+    you distribute must not use these names or marks as its own name or
+    brand.
+
+Source code
+-----------
+
+The complete corresponding source code for each release is published next
+to that release's packages: this program as
+simplex-phoenician-<version>-source.tar.gz, and the bundled SimpleX Chat
+library with its pinned dependencies as simplex-chat-<tag>-source.tar.gz.

@@ -1,0 +1,889 @@
+{
+ "source": "Wycheproof (C2SP/wycheproof) testvectors_v1/ecdh_secp384r1_webcrypto_test.json at commit cb2308fa39a7451e03405ef4796d62dc9924d82d: the normal case, the first four valid cases of each edge-case flag, and every invalid case",
+ "tests": [
+  {
+   "tcId": 1,
+   "comment": "normal case",
+   "flags": [
+    "Normal"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "eQpuBZ75pZQBYxg9SngJE10peRZD_EOi8X7ov2d6uE95G2SmvhWWn_oBLdkYXYeW",
+    "y": "2blUuqinXoLfcRs7Vurf9rD2aMOya0sa6zCKH8wcaA0ymmcFAl8cmKC15b_LFjyq"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "dm5hQlstqfhGwJ_DVkuTpvhgO3OSx4UWW_INqUjEn9H7He5O3WQ1a58hxYi3Xf2B",
+    "x": "em7I0xHVyliLrtQb4-mPMMkpSETsu2KZlWU2NdvCLaLwg_KXEeD5xZY7wCG9jLIQ",
+    "y": "na9WpV-IOnIAzqnE3kRIjm3En7nDlPUctaSfxp1-igNHkpY65Oq8Y0g6LPGomejI"
+   },
+   "shared": "6461defb95d996b24296f5a1832b34db05ed031114fbe7d98d098f93859866e4de1e229da71fef0c77fe49b249190135",
+   "result": "valid"
+  },
+  {
+   "tcId": 2,
+   "comment": "shared secret has x-coordinate that satisfies x**2 = 0",
+   "flags": [
+    "EdgeCaseSharedSecret"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "SQ6W0X9MbOzNRd70CM6jPpcEpfGwGj3i6qo0Cf0WDXjTldazsAPXH9H1kPrZW_HJ",
+    "y": "2GZe_CBw0FmqhHElwvcHQ1lVU1x8XfbWwHnsgG3Oa2hJ0zcUDbfKUGFvlFbeEyPE"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "orZEKjf4o3WdLLkd9eynWxT1pnZtqANcwZQ7Fajk67YCXzc74zQIDyKrgho1Naan",
+    "x": "X7b8XxfVh97l6VAsTEiO89awbAmBAvYjCiZNC00ZJ8RhYB5HyrbZP68O6YIp1cXd",
+    "y": "tBbIpSH978yrXL0Uo5sFxriMtl_7SHkIYlI1xpFkw55eJ-w0fH9Y-DEa3kIDSozh"
+   },
+   "shared": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "result": "valid"
+  },
+  {
+   "tcId": 3,
+   "comment": "shared secret has x-coordinate that satisfies x**2 = 4",
+   "flags": [
+    "EdgeCaseSharedSecret"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AWEyiQlnUhPjIJjTWmuDCKjVAMyjnc7l6ATnO9uN6vBv5BcpH9l5OyMe9f6GlFRE",
+    "y": "qXoB8646gxDEr0m1ksspHvcO5bx_VTTTwj3J7v3iMEhCx3N66TfM-b0hXCgQPp_i"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "orZEKjf4o3WdLLkd9eynWxT1pnZtqANcwZQ7Fajk67YCXzc74zQIDyKrgho1Naan",
+    "x": "X7b8XxfVh97l6VAsTEiO89awbAmBAvYjCiZNC00ZJ8RhYB5HyrbZP68O6YIp1cXd",
+    "y": "tBbIpSH978yrXL0Uo5sFxriMtl_7SHkIYlI1xpFkw55eJ-w0fH9Y-DEa3kIDSozh"
+   },
+   "shared": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+   "result": "valid"
+  },
+  {
+   "tcId": 4,
+   "comment": "shared secret has x-coordinate that satisfies x**2 = 9",
+   "flags": [
+    "EdgeCaseSharedSecret"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "r0rpZOO8vZI6zNpdoxddQR_WLRfdPDocQQvvFzCYWmJl2Q6VCsD8UHQ7HtdxkG_z",
+    "y": "O2jPTT2DqIWocJf90ynOg7GJ-YzsW-RMMdGjoruhD0cZYyMri6dhD6jHIXkFDrht"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "orZEKjf4o3WdLLkd9eynWxT1pnZtqANcwZQ7Fajk67YCXzc74zQIDyKrgho1Naan",
+    "x": "X7b8XxfVh97l6VAsTEiO89awbAmBAvYjCiZNC00ZJ8RhYB5HyrbZP68O6YIp1cXd",
+    "y": "tBbIpSH978yrXL0Uo5sFxriMtl_7SHkIYlI1xpFkw55eJ-w0fH9Y-DEa3kIDSozh"
+   },
+   "shared": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003",
+   "result": "valid"
+  },
+  {
+   "tcId": 5,
+   "comment": "shared secret has x-coordinate p-1",
+   "flags": [
+    "EdgeCaseSharedSecret"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "1phQzLrMRzbqIA_y-EiPJiR5RaKrSN03CPSUspPYy6g0F_SJdIgcf7A4VAibv2bM",
+    "y": "HHc-wDy4zV8AfsOwO90FpAmzUhA_DezyW0FnOrjKPQQzS6vuASGfFXAfK8oi1As3"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "orZEKjf4o3WdLLkd9eynWxT1pnZtqANcwZQ7Fajk67YCXzc74zQIDyKrgho1Naan",
+    "x": "X7b8XxfVh97l6VAsTEiO89awbAmBAvYjCiZNC00ZJ8RhYB5HyrbZP68O6YIp1cXd",
+    "y": "tBbIpSH978yrXL0Uo5sFxriMtl_7SHkIYlI1xpFkw55eJ-w0fH9Y-DEa3kIDSozh"
+   },
+   "shared": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000fffffffe",
+   "result": "valid"
+  },
+  {
+   "tcId": 45,
+   "comment": "y-coordinate of the public key has many trailing 0's",
+   "flags": [
+    "EdgeCaseEphemeralKey"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8DEjsAAAAAAAAAAAAAAAAAAAAA",
+    "y": "cb0ecAw0B1w8rejOKdM3JK9op2crJlpOFXBVNgRAq3xGG46ayAJOY6i5wXwAAAAA"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "K8Fc85geq2ECw5-aklqhMJ21nCwCpUQRko1zw5RdFXhI3DaVnv73SVyFKOooTByX",
+    "x": "y1Kls3Y2tCEAc0JSdEIrCtba2jk3yUYSpIyyiS37wGwyrdu-neoULwnDul5Y8VTu",
+    "y": "IIqE4Mc6BiCHtJwtE2syzqtJrZ3c-ukkQCnEEgy7n_YIfy6-VojCB5emR8hx0NEE"
+   },
+   "shared": "ea817dff44f1944a38444498f1b6c1a70a8b913aa326bc2acc5068805d8ddd7a5e41b8ee5b8371a1cf3f7a094258e3a6",
+   "result": "valid"
+  },
+  {
+   "tcId": 47,
+   "comment": "y-coordinate of the public key has many trailing 1's",
+   "flags": [
+    "EdgeCaseEphemeralKey"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8DEjsAAAAAAAAAAAAAAAAAAAAA",
+    "y": "jkLhj_PL-KPDUhcx1izI21CXWJjU2aWx6o-qyfu_VIK55HFkN_2xnFdGPoT_____"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "K8Fc85geq2ECw5-aklqhMJ21nCwCpUQRko1zw5RdFXhI3DaVnv73SVyFKOooTByX",
+    "x": "y1Kls3Y2tCEAc0JSdEIrCtba2jk3yUYSpIyyiS37wGwyrdu-neoULwnDul5Y8VTu",
+    "y": "IIqE4Mc6BiCHtJwtE2syzqtJrZ3c-ukkQCnEEgy7n_YIfy6-VojCB5emR8hx0NEE"
+   },
+   "shared": "ea817dff44f1944a38444498f1b6c1a70a8b913aa326bc2acc5068805d8ddd7a5e41b8ee5b8371a1cf3f7a094258e3a6",
+   "result": "valid"
+  },
+  {
+   "tcId": 49,
+   "comment": "y-coordinate of the public key is small",
+   "flags": [
+    "EdgeCaseEphemeralKey"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADaikHwAAAAAAAAAAAAAAAAAAAAA",
+    "y": "AAAAAH9XtpoBR4Pb-klnsvnPpnim8Lbpz9QWSM7Fs8SY5yFS2j-C09oujp-O83sR"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "K8Fc85geq2ECw5-aklqhMJ21nCwCpUQRko1zw5RdFXhI3DaVnv73SVyFKOooTByX",
+    "x": "y1Kls3Y2tCEAc0JSdEIrCtba2jk3yUYSpIyyiS37wGwyrdu-neoULwnDul5Y8VTu",
+    "y": "IIqE4Mc6BiCHtJwtE2syzqtJrZ3c-ukkQCnEEgy7n_YIfy6-VojCB5emR8hx0NEE"
+   },
+   "shared": "bfa93e184f76279fd707d53ddcb3628855cfafb111bcbd0b4df6ef77aee624924d681626a153fa4e59c923b71fc090b3",
+   "result": "valid"
+  },
+  {
+   "tcId": 51,
+   "comment": "y-coordinate of the public key is large",
+   "flags": [
+    "EdgeCaseEphemeralKey"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADaikHwAAAAAAAAAAAAAAAAAAAAA",
+    "y": "_____4CoSWX-uHwkBbaYTQYwWYdZD0kWMCvptzE6TDpnGN6sJcB9LCXRcWFxDITu"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "K8Fc85geq2ECw5-aklqhMJ21nCwCpUQRko1zw5RdFXhI3DaVnv73SVyFKOooTByX",
+    "x": "y1Kls3Y2tCEAc0JSdEIrCtba2jk3yUYSpIyyiS37wGwyrdu-neoULwnDul5Y8VTu",
+    "y": "IIqE4Mc6BiCHtJwtE2syzqtJrZ3c-ukkQCnEEgy7n_YIfy6-VojCB5emR8hx0NEE"
+   },
+   "shared": "bfa93e184f76279fd707d53ddcb3628855cfafb111bcbd0b4df6ef77aee624924d681626a153fa4e59c923b71fc090b3",
+   "result": "valid"
+  },
+  {
+   "tcId": 94,
+   "comment": "edge case for Jacobian and projective coordinates",
+   "flags": [
+    "EdgeCaseDoubling"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "hyIeG7kdW29oUrgCa08H-j_u0JX5FziWhUEyoe93QCBfV6Wo8VfqWYN7J2d-RlvI",
+    "y": "Y4W-QeAiDMsn5h0VOaw1wCMMGnCF-hs1pPzL7i8xyR7FatDiDXGMZuIyngn5byzr"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "k489vjcTXNjIwEGClS9ub5v-ekz_Tqz5BhKkiGXcQ-m10jD3YdH8TftpviDoTMyP",
+    "x": "ipxSJ9E5Alm2dQlZr275vApRsPCFyZkz9Wp2OmC1kPcRXwxs8eMNNV6752Aey00a",
+    "y": "u9LfZa45mnF4DeEePPjxqjKVL8SxSIKERS9DqQud0fMaOqynGRFP5wU3-cbewHlR"
+   },
+   "shared": "f722b9e9bc9ae1658fe88be2b585cc97ca6e3ceb0be0b7cf6a948726686d9182045fa7291cb185164f8e777649242dc4",
+   "result": "valid"
+  },
+  {
+   "tcId": 95,
+   "comment": "edge case for Jacobian and projective coordinates",
+   "flags": [
+    "EdgeCaseDoubling"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "axOJJ-StJjN9_dmteM12H4jlIRvBXHIgsUu8EFwrYTZT6peqn82iYC5UTYyCQVNp",
+    "y": "4T50ChDGI8LNgezl8CEY4qDvedkCia1dx9anMuUoAym_XSjDaz6YTV8vTRDvKb5G"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "k489vjcTXNjIwEGClS9ub5v-ekz_Tqz5BhKkiGXcQ-m10jD3YdH8TftpviDoTMyP",
+    "x": "ipxSJ9E5Alm2dQlZr275vApRsPCFyZkz9Wp2OmC1kPcRXwxs8eMNNV6752Aey00a",
+    "y": "u9LfZa45mnF4DeEePPjxqjKVL8SxSIKERS9DqQud0fMaOqynGRFP5wU3-cbewHlR"
+   },
+   "shared": "cb118903f92df6c826b3e51052d0f8245f591273adf80bd1725d203a5ca66c61993c4480cc2d06cc9e162d16d418cd45",
+   "result": "valid"
+  },
+  {
+   "tcId": 96,
+   "comment": "edge case for Jacobian and projective coordinates",
+   "flags": [
+    "EdgeCaseDoubling"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "Xa_MBIKFGlKCA2mPCLT28a-F_Qy17p938PNJ4wDWwTHfudi-Tc5jaNInMdXNaooe",
+    "y": "DOuvNQ80RuA36yus1ROZ6GY3jp7L_N_ODIgSkuqW2DdshUVVO1hzOQ0wuAJJIIrf"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "k489vjcTXNjIwEGClS9ub5v-ekz_Tqz5BhKkiGXcQ-m10jD3YdH8TftpviDoTMyP",
+    "x": "ipxSJ9E5Alm2dQlZr275vApRsPCFyZkz9Wp2OmC1kPcRXwxs8eMNNV6752Aey00a",
+    "y": "u9LfZa45mnF4DeEePPjxqjKVL8SxSIKERS9DqQud0fMaOqynGRFP5wU3-cbewHlR"
+   },
+   "shared": "fc0bc4d7bc4b36fb3f71bc23063826ca004fdbe2d9216d6c7a625ae1ae8bb0d91bdf4101906bd16bd3b4fc2ec600e3cc",
+   "result": "valid"
+  },
+  {
+   "tcId": 97,
+   "comment": "edge case for Jacobian and projective coordinates",
+   "flags": [
+    "EdgeCaseDoubling"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "eN3h5EbipJCXrUf9lLD4BcARL2oG6Mdper7NXhCIv96gqFpWDqgVpnyE2JmBuaQ3",
+    "y": "Kjv0QCrJJMGjJih6dWQf1B7wp-EgbW9eLpB3Fqk6EwqoRHlYP2Kqpw25M0DLYgW4"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "wXgdhsrCwFK35PSM70FcXBMwUvTlBDl-deTXzQyhSdoLSYi4pt7Vzq5LWAaRN2GH",
+    "x": "KeucY6EjIs2Z3g6OPBHmyKSGsQCBgb5Mgl84s3Hm8D4pJs1g6anM1C4aqHmdLvOn",
+    "y": "nQRfOj35dHQyaL5lD7r2jHBFpIMJPOLiiZAwlzlvBABY-qy3I-tJO1tjG8NlxfxJ"
+   },
+   "shared": "386d769a37ae44cbe84c5fa1dc27a1c013816c1a4072bbd11e785ac2b62d1389dbd07c134b4d896fa34ef055afeca542",
+   "result": "valid"
+  },
+  {
+   "tcId": 759,
+   "comment": "edge case private key",
+   "flags": [
+    "AdditionChain"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "6d-qq4CLOqwczKfMYkKn7lgySa_o7o9muQTMjuw0rTNEVuAPM6lN6LUWnPAZlVDA",
+    "y": "IBVullFzT_mZxfPqYrg9AIOmCT8jRFclHs9yxB5N986iQgtUVKf2kANDgLrJgeku"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD",
+    "x": "B3pB1GBv-hRkeTx-X9x9mMudORAgLc0GvqTyQNNWbaa0CLuuUCZYDQLX5ccFAMgx",
+    "y": "yZX3ygsMQoN9C76WAqn8mYUgtByFEVql92hMDtwRHqzCSr1r5LXSmLZfKGAKLx3x"
+   },
+   "shared": "455aea9924330bd6d2d6403478327900e172e93598e254cf6d8eb13f0a3d21be51a46107333844e61dfa3d80df6928e9",
+   "result": "valid"
+  },
+  {
+   "tcId": 760,
+   "comment": "edge case private key",
+   "flags": [
+    "AdditionChain"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "6d-qq4CLOqwczKfMYkKn7lgySa_o7o9muQTMjuw0rTNEVuAPM6lN6LUWnPAZlVDA",
+    "y": "IBVullFzT_mZxfPqYrg9AIOmCT8jRFclHs9yxB5N986iQgtUVKf2kANDgLrJgeku"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "AAAAAP__________________________________________________________",
+    "x": "r1HxihVijVYSyPcUQ275D5DVoLo1BU6ZxXRbsQ0L8xjMgsD38sEZ4Iox4_zKW5_j",
+    "y": "HP-1ZchnGMWeHmpwpleQdon3OnET41__WWhh0-L67nCSm7E1dODhA1aUQgzXPgz1"
+   },
+   "shared": "db1d8ef1117282870db8113aa4f58723c756ce598686eb8ea531aa4d39abb1b982b1e7bb2648a6c268d2d351204db8d5",
+   "result": "valid"
+  },
+  {
+   "tcId": 761,
+   "comment": "edge case private key",
+   "flags": [
+    "AdditionChain"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "6d-qq4CLOqwczKfMYkKn7lgySa_o7o9muQTMjuw0rTNEVuAPM6lN6LUWnPAZlVDA",
+    "y": "IBVullFzT_mZxfPqYrg9AIOmCT8jRFclHs9yxB5N986iQgtUVKf2kANDgLrJgeku"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "x": "KEG02v8RPTdX_8rK2HpKdfBxGi_9I1Ke8fM_ynVmW0moqKzOVBOJSk0V6z20Hzcu",
+    "y": "fEUl6RpTGNFxhPn_Up-j75atipUVVQ5YHC04kJz8TX7CWC202z4bd8IYFZDJ-rJJ"
+   },
+   "shared": "e98062df47ef884c9411e16466af84ad271d586008b1fbc50aeb3b36836a35a770dd42e0db84d39b26f4dcd2dc03d90b",
+   "result": "valid"
+  },
+  {
+   "tcId": 762,
+   "comment": "edge case private key",
+   "flags": [
+    "AdditionChain"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "6d-qq4CLOqwczKfMYkKn7lgySa_o7o9muQTMjuw0rTNEVuAPM6lN6LUWnPAZlVDA",
+    "y": "IBVullFzT_mZxfPqYrg9AIOmCT8jRFclHs9yxB5N986iQgtUVKf2kANDgLrJgeku"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "f_______________________________________________________________",
+    "x": "0T-b0MBbVsww9gEGpLjlAGk7nfBZac9HSU1dLBaFTvHYaSs-CbgJR_c1cQdhbdyz",
+    "y": "uzx-gwbEb8OYxlIbZDRwwld02tg_r--1xkHP7K3sv5Sz1t1Zr3ruhqmJOQfWgZgU"
+   },
+   "shared": "898aae0ebf1cb49fb6b1234d60f59006325421049a8a320820e1ad6af6593cdc2229a08c500aa55ca05999d12829db9c",
+   "result": "valid"
+  },
+  {
+   "tcId": 772,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 773,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 774,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "y": "__________________________________________7_____AAAAAAAAAAD____-"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 775,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "y": "__________________________________________7_____AAAAAAAAAAD_____"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 776,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 777,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 778,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB",
+    "y": "__________________________________________7_____AAAAAAAAAAD____-"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 779,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB",
+    "y": "__________________________________________7_____AAAAAAAAAAD_____"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 780,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD____-",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 781,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD____-",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 782,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD____-",
+    "y": "__________________________________________7_____AAAAAAAAAAD____-"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 783,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD____-",
+    "y": "__________________________________________7_____AAAAAAAAAAD_____"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 784,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD_____",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 785,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD_____",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 786,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD_____",
+    "y": "__________________________________________7_____AAAAAAAAAAD____-"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 787,
+   "comment": "point is not on curve",
+   "flags": [
+    "InvalidCurveAttack"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "__________________________________________7_____AAAAAAAAAAD_____",
+    "y": "__________________________________________7_____AAAAAAAAAAD_____"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "xsr7dOKlDILHpj0TKUv-oT0LxQS6KwijkskIG_OBXZ5E2WntfwX_0dhZQ1UFPGFH",
+    "x": "XlPoNhRrUZZ-dcYjR7QUbnnAVhCsYYuV2aYULAsj-80-OvhlSto7v-gegKdXrBYj",
+    "y": "2tXCeTqL3j6KR6vboyV-QccHR8iWe7WU4K9dO5f6EegvcfIpz0z_O1zIW12oCQ5w"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 788,
+   "comment": "public point not on curve",
+   "flags": [
+    "ModifiedPublicPoint",
+    "InvalidPublic"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "ISGjSPl0OFWFnElvkdDzn-co_EbkjQB3EwUbIvHAJX_iDdhbId9-Hsgr-LObITii",
+    "y": "rnT4DmJXd4-Myp8nm1fSXu6xVZYGQpcvBWfiBFFPCsHrHifbURUFMhGRSWHQlkTI"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "3kTmP9kk8Xc0DXgK9qquonH1LSy5pcUZtgIOBsPPC6r7wLgBxlCMLhSDsVz-96_C",
+    "x": "Zc5rnX5x6TG2_R-skQUHtDd6wV5FMpKiNV3zmrdByjYpe_bePDSlr7utNxgGuJHy",
+    "y": "SwiLxdFGRqdPPvz-o54S4rX1brvdUD1ej-4_wwDXUJuqIrZo2_H9JBgHCrQKB9n2"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 789,
+   "comment": "public point = (0,0)",
+   "flags": [
+    "ModifiedPublicPoint",
+    "InvalidPublic"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-384",
+    "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "y": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "3kTmP9kk8Xc0DXgK9qquonH1LSy5pcUZtgIOBsPPC6r7wLgBxlCMLhSDsVz-96_C",
+    "x": "Zc5rnX5x6TG2_R-skQUHtDd6wV5FMpKiNV3zmrdByjYpe_bePDSlr7utNxgGuJHy",
+    "y": "SwiLxdFGRqdPPvz-o54S4rX1brvdUD1ej-4_wwDXUJuqIrZo2_H9JBgHCrQKB9n2"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 790,
+   "comment": "using secp256r1",
+   "flags": [
+    "ModifiedGroup",
+    "InvalidPublic"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "y_ZgZZWj7lD5_OqieYwnQMglQFFrTlp9Nh_yTp3RU2Q",
+    "y": "5UCLLmefnVMQ0faJOzbOFrSlB1CRdfy1KupTt4FVazk"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "3kTmP9kk8Xc0DXgK9qquonH1LSy5pcUZtgIOBsPPC6r7wLgBxlCMLhSDsVz-96_C",
+    "x": "Zc5rnX5x6TG2_R-skQUHtDd6wV5FMpKiNV3zmrdByjYpe_bePDSlr7utNxgGuJHy",
+    "y": "SwiLxdFGRqdPPvz-o54S4rX1brvdUD1ej-4_wwDXUJuqIrZo2_H9JBgHCrQKB9n2"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 791,
+   "comment": "using secp256k1",
+   "flags": [
+    "ModifiedGroup",
+    "InvalidPublic"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-256K",
+    "x": "oSY-dbh64JNwYP8UcvMw7lXN-PQynWKEqev7zIVsEWg",
+    "y": "QiXnLL6_9B5U-28A4Rr-U6F5N77b8t94f475WE93WDg"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "3kTmP9kk8Xc0DXgK9qquonH1LSy5pcUZtgIOBsPPC6r7wLgBxlCMLhSDsVz-96_C",
+    "x": "Zc5rnX5x6TG2_R-skQUHtDd6wV5FMpKiNV3zmrdByjYpe_bePDSlr7utNxgGuJHy",
+    "y": "SwiLxdFGRqdPPvz-o54S4rX1brvdUD1ej-4_wwDXUJuqIrZo2_H9JBgHCrQKB9n2"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 792,
+   "comment": "Public key uses wrong curve: secp256r1",
+   "flags": [
+    "WrongCurve"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "X6T6CyNcIeXJ87rqkwO_huzLfTHQuZjhQbxUtdxDsj4",
+    "y": "73_Fz1YwjtWV7uma3mqvdNWRw9AKobQ4q8WclgfCLDY"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "1jMaWpaOTTvXM2pCO0EFW2jt0QC4uZjQDrntk4gcIeORK7LuCOcTJ74gWJhnXvek",
+    "x": "Lf93OogynmDUoGvzJrQTg6RSsTuMgHRexwG5xH4RThYRU4AmWcVyhAtW96p35FwW",
+    "y": "LObo-hlEr8xFWhF_Id6Rz3sPPU6DoTziqqXlsLnvQzIqhN6zEXy3eEqG2KGGvLFb"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 793,
+   "comment": "Public key uses wrong curve: secp521r1",
+   "flags": [
+    "WrongCurve"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-521",
+    "x": "AFvOYf4nxED-261H2IvM9kXbnB0w2qCG5ZLotqChc7h5kbYZgBkHtCD6VYx5U6uXut2cbB2FhZ2evvdEGgiP9X7V",
+    "y": "AI12ON5wP6q-taeOg-j81Ot4YUSnXXm9TMjPqL5mYS11bHtlxn9yxqy63m8NWel1LoRSBbKlYNT41qnoS_gS-U0Y"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "1jMaWpaOTTvXM2pCO0EFW2jt0QC4uZjQDrntk4gcIeORK7LuCOcTJ74gWJhnXvek",
+    "x": "Lf93OogynmDUoGvzJrQTg6RSsTuMgHRexwG5xH4RThYRU4AmWcVyhAtW96p35FwW",
+    "y": "LObo-hlEr8xFWhF_Id6Rz3sPPU6DoTziqqXlsLnvQzIqhN6zEXy3eEqG2KGGvLFb"
+   },
+   "shared": "",
+   "result": "invalid"
+  },
+  {
+   "tcId": 794,
+   "comment": "Public key uses wrong curve: secp256k1",
+   "flags": [
+    "WrongCurve"
+   ],
+   "public": {
+    "kty": "EC",
+    "crv": "P-256K",
+    "x": "ppztEai_epB7-kfLozaPJJi0ZaJAfJBknI2iJNKoW_Q",
+    "y": "Ra0t89ARPnKu3M-SumuFKe1vqhVLwnq6JfSTcZgeOzg"
+   },
+   "private": {
+    "kty": "EC",
+    "crv": "P-384",
+    "d": "1jMaWpaOTTvXM2pCO0EFW2jt0QC4uZjQDrntk4gcIeORK7LuCOcTJ74gWJhnXvek",
+    "x": "Lf93OogynmDUoGvzJrQTg6RSsTuMgHRexwG5xH4RThYRU4AmWcVyhAtW96p35FwW",
+    "y": "LObo-hlEr8xFWhF_Id6Rz3sPPU6DoTziqqXlsLnvQzIqhN6zEXy3eEqG2KGGvLFb"
+   },
+   "shared": "",
+   "result": "invalid"
+  }
+ ]
+}

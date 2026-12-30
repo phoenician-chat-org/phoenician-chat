@@ -1,0 +1,17 @@
+{
+  "name": "phoenician-chat-engine",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "The shared chat engine for Phoenician apps, with one driver per network.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "test:room-crash-slow": "node test/slow/room-crash-slow.mjs",
+    "test:room-migrate-slow": "node test/slow/room-migrate-crash-slow.mjs",
+    "test:room-migrate-timing-slow": "node test/slow/room-migrate-timing-slow.mjs",
+    "test:room-crypto-timing-slow": "node test/slow/room-crypto-timing-slow.mjs"
+  }
+}

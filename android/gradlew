@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Usage: (cd android && ./gradlew [gradle args...])  (the engine's Gradle project with this app's brand; APKs land in android/app/build/outputs/apk/)
+
+set -euo pipefail
+
+APP_ANDROID="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_ROOT="$(cd "$APP_ANDROID/.." && pwd)"
+ENGINE_ANDROID="$APP_ROOT/lib/phoenician-chat-engine/android"
+APP_ID=chat.phoenician.app
+CANDIDATE_APP_ID=chat.phoenician.candidate
+CANDIDATE_LABEL="Phoenician RC"
+SIGNING_PREFIX=PA
+APK_OUT="$APP_ANDROID/app/build/outputs/apk"
+RES_DIR="$APP_ANDROID/res"
+
+if [ "${PHOENICIAN_CANDIDATE_APP:-}" = 1 ]; then
+  APP_ID="$CANDIDATE_APP_ID"
+  RES_DIR="$APP_ANDROID/build/res-candidate"
+  node "$APP_ANDROID/scripts/candidate-res.mjs" "$APP_ANDROID/res" "$RES_DIR" "$CANDIDATE_LABEL"
+fi
+
+if [ -f "$APP_ANDROID/local.properties" ]; then cp "$APP_ANDROID/local.properties" "$ENGINE_ANDROID/local.properties"; fi
+rm -rf "$APK_OUT" "$ENGINE_ANDROID/app/build/outputs/apk"
+(cd "$ENGINE_ANDROID" && sh ./gradlew \
+  -PbrandApplicationId="$APP_ID" \
+  -PbrandPackageJson="$APP_ROOT/package.json" \
+  -PbrandResDir="$RES_DIR" \
+  -PbrandAssetsModule="$APP_ANDROID/assets.mjs" \
+  -PbrandNativeLibs="$APP_ANDROID/build/native-libs" \
+  -PbrandSigningPrefix="$SIGNING_PREFIX" \
+  -PbrandUpdates="${PHOENICIAN_UPDATES:-true}" \
+  "$@")
+if [ -d "$ENGINE_ANDROID/app/build/outputs/apk" ]; then
+  mkdir -p "$(dirname "$APK_OUT")"
+  cp -a "$ENGINE_ANDROID/app/build/outputs/apk" "$APK_OUT"
+fi

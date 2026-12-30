@@ -1,0 +1,36 @@
+{
+  "name": "phoenician-chat-app",
+  "version": "1.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "homepage": "https://phoenician.chat",
+  "type": "module",
+  "description": "Phoenician: chat over SimpleX or Tox in one app, with every message sealed and encoded as a Phoenician message.",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "phoenician-chat": "terminal/main.js"
+  },
+  "scripts": {
+    "start": "node terminal/main.js",
+    "desktop": "electron desktop/main.js",
+    "fetch:libsimplex": "scripts/fetch-libsimplex.sh",
+    "fetch:tor": "scripts/fetch-tor.sh",
+    "build:native": "bash scripts/build-native.sh",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "package:terminal": "node scripts/package-terminal.mjs",
+    "package:appimage": "node scripts/package-appimage.mjs",
+    "package:deb": "node scripts/package-deb.mjs",
+    "package:source": "node scripts/package-source.mjs",
+    "package:upstream-source": "bash scripts/package-upstream-source.sh",
+    "package:tor-source": "bash scripts/package-tor-source.sh",
+    "package:toxcore-source": "bash scripts/package-toxcore-source.sh",
+    "screenshots": "node scripts/screenshots/shoot.mjs"
+  },
+  "devDependencies": {
+    "electron": "^44.1.0",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.65.2"
+  }
+}

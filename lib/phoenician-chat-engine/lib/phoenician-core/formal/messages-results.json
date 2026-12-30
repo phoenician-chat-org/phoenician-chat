@@ -1,0 +1,64 @@
+{
+  "model": "formal/messages.spthy",
+  "sha256": "eb5d4d6aa9abc32feff3d5dad6691898e185122c94fdc823b1144bd675b9eacd",
+  "tamarin": "1.12.0",
+  "maude": "3.5.1",
+  "date": "2026-12-26",
+  "rows": [
+    {
+      "lemma": "chain_key_known_only_after_cursor_copy",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "chain_key_names_one_root",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "exec_copy_after_deletion",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "exec_message_opens",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "message_key_known_only_after_copy",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "message_key_names_its_chain_key",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "message_key_separation",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "message_origin",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "message_secrecy_after_deletion",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_healing_after_state_copy",
+      "flags": "",
+      "result": "verified"
+    },
+    {
+      "lemma": "no_signature_either_holder",
+      "flags": "",
+      "result": "verified"
+    }
+  ]
+}

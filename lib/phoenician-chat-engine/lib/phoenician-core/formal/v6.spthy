@@ -1,0 +1,1898 @@
+/* What each rule, restriction and lemma stands for: formal/README.md; results: formal/REPORT.md */
+theory phoenician_v6
+begin
+
+builtins: diffie-hellman, hashing
+
+functions: kempk/1, kemenc/2, kemdec/2, kemreject/2, kdf/2, mac/2, chain/1
+
+equations: kemdec(kemenc(k, kempk(seed)), seed) = k
+
+restriction neq:
+  "All x y #i. Neq(x, y) @ i ==> not (x = y)"
+
+restriction byte_order_is_antisymmetric:
+  "All x y #i #j. Less(x, y) @ i & Less(y, x) @ j ==> F"
+
+restriction seed_is_revealed_only_while_held:
+  "All e #r #d. RevealSeed(e) @ r & SeedErased(e) @ d & #d < #r
+    ==> Ex #b. StepBack(e) @ b & #d < #b & #b < #r"
+
+restriction own_secret_is_revealed_only_while_held:
+  "All e k #r #d. RevealedSecret(e, k) @ r & SecretErased(e, k) @ d & #d < #r
+    ==> Ex #b. StepBackToOffered(e) @ b & #d < #b & #b < #r"
+
+restriction one_step_back_per_identity:
+  "All e #i #j. StepBack(e) @ i & StepBack(e) @ j ==> #i = #j"
+
+restriction pending_root_is_revealed_only_while_held:
+  "All e root #r #l. RevealedRoot(e, root) @ r & PendingRootErased(e, root) @ l ==> #r < #l"
+
+heuristic: I
+
+tactic: keys_first
+presort: I
+prio:
+  regex "Reveal"
+prio:
+  regex "KU\( *kdf\("
+
+tactic: secrets_first
+presort: I
+prio:
+  regex "KU\( *kdf\("
+prio:
+  regex "KU\( *~"
+
+tactic: tag_origin
+presort: I
+prio:
+  regex "(ExpectsTag|AcceptedConfirmation|PeerConfirmed|Expected|PendingSeed)\("
+prio:
+  regex "KU\( *mac\("
+prio:
+  regex "Reveal"
+prio:
+  regex "KU\( *kdf\("
+
+tactic: tag_record
+presort: s
+prio:
+  regex "ExpectsTag\("
+prio:
+  regex "(PendingTag|Expected)\("
+prio:
+  regex "Reveal(PendingSeed|SeededRecord|HeldSecret)"
+prio:
+  regex "=[[:space:]]*h\(<'safety/v3'"
+prio:
+  regex "KU\( *mac\("
+prio:
+  regex "KU\( *kdf\([^@]*v6/kc"
+prio:
+  regex "KU\( *~(mySs|k)[^a-zA-Z]"
+deprio:
+  regex "KU\( *kdf\([^@]*v6/reply"
+deprio:
+  regex "RevealEC"
+deprio:
+  regex "RevealSeed\("
+
+#ifdef STEPBACK
+tactic: root_holder
+presort: s
+prio:
+  regex "Seeded\("
+prio:
+  regex "PendingSeed\("
+prio:
+  regex "=[[:space:]]*h\(<'safety/v3'"
+prio:
+  regex "RevealHeldSecret"
+prio:
+  regex "PendingRoot\("
+prio:
+  regex "KU\( *kdf\([^@]*v6/roots"
+prio:
+  regex "KU\( *~(mySs|k)[^a-zA-Z]"
+deprio:
+  regex "KU\( *kdf\([^@]*v6/reply"
+deprio:
+  regex "RevealEC"
+deprio:
+  regex "RevealSeed"
+tactic: state_first
+presort: I
+prio:
+  regex "(New|Offered|AwaitingOffer)\("
+#endif
+
+#ifdef STEPBACK & TOKENS
+tactic: token_first
+presort: s
+prio:
+  regex "!(New|Offered|AwaitingOffer)\("
+prio:
+  regex "Use\("
+prio:
+  regex "StepBack"
+deprio:
+  regex "Number\("
+deprio:
+  regex "KU\("
+tactic: fail_first
+presort: s
+prio:
+  regex "KU\( *~(seed|k|mySs)[^a-zA-Z]"
+prio:
+  regex "Reveal(Seed|Record|HeldSecret)"
+prio:
+  regex "(New|Offered|AwaitingOffer)\("
+prio:
+  regex "Use\("
+deprio:
+  regex "Number\("
+tactic: pin_first
+presort: s
+prio:
+  regex "!(New|Offered|AwaitingOffer)\("
+prio:
+  regex "Use\("
+prio:
+  regex "StepBack"
+prio:
+  regex "(Encapsulated|Decapsulated|Derived|AcceptedReply|AcceptedConfirmation|SentConfirmation|Flagged)\("
+deprio:
+  regex "PendingSeed\("
+deprio:
+  regex "Number\("
+deprio:
+  regex "KU\("
+#endif
+
+#ifdef KEYCHANGE & not STEPBACK & not KEMBROKEN
+tactic: keys_not_chain
+presort: I
+prio:
+  regex "Reveal"
+prio:
+  regex "KU\( *kdf\("
+deprio:
+  regex "!EcKey\("
+#endif
+
+#ifdef CONFIRMFIRST
+tactic: confirmed_pair
+presort: s
+prio:
+  regex "Seeded\("
+prio:
+  regex "PendingSeed\("
+prio:
+  regex "RevealHeldSecret"
+prio:
+  regex "Derived\("
+prio:
+  regex "(Offered|AwaitingOffer|New)\("
+deprio:
+  regex "KU\("
+deprio:
+  regex "RevealEC"
+#endif
+
+#ifdef KEMBROKEN
+tactic: forged_tag
+presort: I
+prio:
+  regex "AcceptedConfirmation\("
+prio:
+  regex "=[[:space:]]*h\(<'safety/v3'"
+prio:
+  regex "Offered\("
+prio:
+  regex "KU\( *mac\("
+prio:
+  regex "KU\( *kdf\([^@]*v6/kc"
+prio:
+  regex "KU\( *~mySs[^a-zA-Z]"
+prio:
+  regex "KU\( *h\("
+prio:
+  regex "RevealEC"
+prio:
+  regex "EcKey\("
+deprio:
+  regex "Number\("
+deprio:
+  regex "KU\( *kemenc\(theirSs"
+#endif
+
+#ifdef REJECTION & not STEPBACK & not KEYCHANGE
+tactic: state_first
+presort: I
+prio:
+  regex "(New|Offered|AwaitingOffer)\("
+#endif
+
+#ifdef KEYCHANGE & not STEPBACK
+tactic: state_first
+presort: I
+prio:
+  regex "(New|Offered|AwaitingOffer)\("
+#endif
+
+#ifdef not KEMBROKEN
+tactic: root_reflected
+presort: I
+prio:
+  regex "RevealEC"
+prio:
+  regex "Reveal"
+prio:
+  regex "PendingSeed\("
+prio:
+  regex "KU\( *kdf\([^@]*v6/roots"
+prio:
+  regex "KU\( *'g'\^\("
+deprio:
+  regex "KU\( *'g'\^~"
+deprio:
+  regex "KU\( *kdf\([^@]*v6/reply"
+deprio:
+  regex "(Encapsulated|Decapsulated)\("
+tactic: reflected_pair
+presort: I
+prio:
+  regex "Seeded\("
+prio:
+  regex "PendingSeed\("
+prio:
+  regex "(Offered|AwaitingOffer|New)\("
+prio:
+  regex "Use\("
+deprio:
+  regex "Number\("
+deprio:
+  regex "KU\("
+deprio:
+  regex "Reveal"
+#endif
+
+#ifdef not TOKENS
+rule Create_contact:
+  let myEc = 'g'^~ecSk
+      myKem = kempk(~seed)
+  in
+  [ Fr(~e), Fr(~ecSk), Fr(~seed) ]
+  --[ Created(~e, myEc, myKem) ]->
+  [ New(~e, ~ecSk, ~seed)
+  , !EcKey(~e, ~ecSk)
+  , !SeedOf(~e, ~seed)
+  , Out(<'offer', myEc, myKem>) ]
+
+rule Apply_offer_when_new:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+      replyTag = kdf(<theirEc^~ecSk, ~k>, <'v6/reply', myEc, theirEc, myKh, theirKh, h(myCt)>)
+  in
+  [ New(~e, ~ecSk, ~seed)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k) ]
+  --[ Neq(theirEc, myEc)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~e, ~k, theirKem)
+    , OwnSecret(~e, ~k, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk) ]->
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~k)
+  , !OfferedSnapshot(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~k)
+  , !Peer(~e, <myEc, myKh>, <theirEc, theirKh>)
+  , !HeldSecret(~e, ~k)
+  , Out(<'ciphertext', 'reply', replyTag, myCt>) ]
+
+rule Apply_ciphertext_when_new:
+  let theirCt = kemenc(theirSs, kempk(~seed))
+  in
+  [ New(~e, ~ecSk, ~seed)
+  , In(<'ciphertext', 'reply', tag, theirCt>) ]
+  --[ Decapsulated(~e, theirSs) ]->
+  [ AwaitingOffer(~e, ~ecSk, ~seed, h(theirCt), theirSs, tag)
+  , !AwaitingOfferSnapshot(~e, ~ecSk, ~seed, h(theirCt), theirSs, tag) ]
+
+rule Apply_reply_when_offered_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, h(theirCt)>)
+      transcript = h(<'v6', myKh, theirKh, h(theirCt), h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~mySs>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'reply', replyTag, theirCt>) ]
+  --[ Less(myEc, theirEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_reply_when_offered_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, h(theirCt)>)
+      transcript = h(<'v6', theirKh, myKh, h(myCt), h(theirCt)>)
+      ikm = <theirEc^~ecSk, ~mySs, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'reply', replyTag, theirCt>) ]
+  --[ Less(theirEc, myEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_confirmation_when_offered_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      transcript = h(<'v6', myKh, theirKh, h(theirCt), h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~mySs>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>) ]
+  --[ Less(myEc, theirEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedConfirmation(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'confirm', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_confirmation_when_offered_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      transcript = h(<'v6', theirKh, myKh, h(myCt), h(theirCt)>)
+      ikm = <theirEc^~ecSk, ~mySs, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>) ]
+  --[ Less(theirEc, myEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedConfirmation(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'confirm', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_offer_when_awaiting_offer_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, theirCtHash>)
+      transcript = h(<'v6', myKh, theirKh, theirCtHash, h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~k>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ AwaitingOffer(~e, ~ecSk, ~seed, theirCtHash, theirSs, replyTag)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k) ]
+  --[ Neq(theirEc, myEc)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~e, ~k, theirKem)
+    , OwnSecret(~e, ~k, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , Less(myEc, theirEc)
+    , OwnKey(~e, myEc)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~k) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , !Peer(~e, <myEc, myKh>, <theirEc, theirKh>)
+  , !HeldSecret(~e, ~k)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_offer_when_awaiting_offer_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, theirCtHash>)
+      transcript = h(<'v6', theirKh, myKh, h(myCt), theirCtHash>)
+      ikm = <theirEc^~ecSk, ~k, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ AwaitingOffer(~e, ~ecSk, ~seed, theirCtHash, theirSs, replyTag)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k) ]
+  --[ Neq(theirEc, myEc)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~e, ~k, theirKem)
+    , OwnSecret(~e, ~k, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , Less(theirEc, myEc)
+    , OwnKey(~e, myEc)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~k) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , !Peer(~e, <myEc, myKh>, <theirEc, theirKh>)
+  , !HeldSecret(~e, ~k)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+#else
+rule Create_contact:
+  let myEc = 'g'^~ecSk
+      myKem = kempk(~seed)
+  in
+  [ Fr(~e), Fr(~ecSk), Fr(~seed) ]
+  --[ Created(~e, myEc, myKem) ]->
+  [ Use(~e, ~e)
+  , !New(~e, ~ecSk, ~seed)
+  , !EcKey(~e, ~ecSk)
+  , !SeedOf(~e, ~seed)
+  , Out(<'offer', myEc, myKem>) ]
+
+rule Apply_offer_when_new:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+      replyTag = kdf(<theirEc^~ecSk, ~k>, <'v6/reply', myEc, theirEc, myKh, theirKh, h(myCt)>)
+  in
+  [ !New(~e, ~ecSk, ~seed)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k)
+  , Use(~e, ~e) ]
+  --[ Neq(theirEc, myEc)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~e, ~k, theirKem)
+    , OwnSecret(~e, ~k, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk) ]->
+  [ Use(~e, ~k)
+  , !Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~k)
+  , !Peer(~e, <myEc, myKh>, <theirEc, theirKh>)
+  , !HeldSecret(~e, ~k)
+  , Out(<'ciphertext', 'reply', replyTag, myCt>) ]
+
+rule Apply_ciphertext_when_new:
+  let theirCt = kemenc(theirSs, kempk(~seed))
+  in
+  [ !New(~e, ~ecSk, ~seed)
+  , Fr(~a)
+  , In(<'ciphertext', 'reply', tag, theirCt>)
+  , Use(~e, ~e) ]
+  --[ Decapsulated(~e, theirSs) ]->
+  [ Use(~e, ~a)
+  , !AwaitingOffer(~e, ~ecSk, ~seed, h(theirCt), theirSs, tag, ~a) ]
+
+rule Apply_reply_when_offered_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, h(theirCt)>)
+      transcript = h(<'v6', myKh, theirKh, h(theirCt), h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~mySs>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ !Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'reply', replyTag, theirCt>)
+  , Use(~e, ~mySs) ]
+  --[ Less(myEc, theirEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_reply_when_offered_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, h(theirCt)>)
+      transcript = h(<'v6', theirKh, myKh, h(myCt), h(theirCt)>)
+      ikm = <theirEc^~ecSk, ~mySs, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ !Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'reply', replyTag, theirCt>)
+  , Use(~e, ~mySs) ]
+  --[ Less(theirEc, myEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_confirmation_when_offered_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      transcript = h(<'v6', myKh, theirKh, h(theirCt), h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~mySs>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ !Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>)
+  , Use(~e, ~mySs) ]
+  --[ Less(myEc, theirEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedConfirmation(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'confirm', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_confirmation_when_offered_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(theirSs, kempk(~seed))
+      transcript = h(<'v6', theirKh, myKh, h(myCt), h(theirCt)>)
+      ikm = <theirEc^~ecSk, ~mySs, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ !Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>)
+  , Use(~e, ~mySs) ]
+  --[ Less(theirEc, myEc)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedConfirmation(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'confirm', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_offer_when_awaiting_offer_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, theirCtHash>)
+      transcript = h(<'v6', myKh, theirKh, theirCtHash, h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~k>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ !AwaitingOffer(~e, ~ecSk, ~seed, theirCtHash, theirSs, replyTag, ~a)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k)
+  , Use(~e, ~a) ]
+  --[ Neq(theirEc, myEc)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~e, ~k, theirKem)
+    , OwnSecret(~e, ~k, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , Less(myEc, theirEc)
+    , OwnKey(~e, myEc)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~k) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , !Peer(~e, <myEc, myKh>, <theirEc, theirKh>)
+  , !HeldSecret(~e, ~k)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_offer_when_awaiting_offer_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, theirCtHash>)
+      transcript = h(<'v6', theirKh, myKh, h(myCt), theirCtHash>)
+      ikm = <theirEc^~ecSk, ~k, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ !AwaitingOffer(~e, ~ecSk, ~seed, theirCtHash, theirSs, replyTag, ~a)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k)
+  , Use(~e, ~a) ]
+  --[ Neq(theirEc, myEc)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~e, ~k, theirKem)
+    , OwnSecret(~e, ~k, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , Less(theirEc, myEc)
+    , OwnKey(~e, myEc)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~k) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , !Peer(~e, <myEc, myKh>, <theirEc, theirKh>)
+  , !HeldSecret(~e, ~k)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+#endif
+
+#ifdef not CONFIRMFIRST
+rule Seed_chains:
+  [ PendingSeed(~e, how, number, root, transcript, peerTag) ]
+  --[ Seeded(~e, number, root)
+    , PendingRootErased(~e, root) ]->
+  [ SeededRecord(~e, chain(root))
+  , !SeededChains(~e, chain(root))
+  , !Expected(~e, number, root, transcript, peerTag) ]
+#endif
+
+#ifdef CONFIRMFIRST
+rule Seed_chains_after_own_check:
+  [ PendingSeed(~e, 'confirm', number, root, transcript, peerTag) ]
+  --[ Seeded(~e, number, root)
+    , PendingRootErased(~e, root) ]->
+  [ SeededRecord(~e, chain(root))
+  , !SeededChains(~e, chain(root)) ]
+
+rule Seed_chains_on_confirmation:
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>) ]
+  --[ Seeded(~e, number, root)
+    , PeerConfirmed(~e, number, root, transcript)
+    , PendingRootErased(~e, root) ]->
+  [ SeededRecord(~e, chain(root))
+  , !SeededChains(~e, chain(root)) ]
+#endif
+
+rule Pending_seed_limit_fires:
+  [ PendingSeed(~e, how, number, root, transcript, peerTag) ]
+  --[ PendingSeedDropped(~e)
+    , PendingRootErased(~e, root) ]->
+  [ ]
+
+#ifdef REJECTION
+rule Apply_reply_for_another_key_when_offered_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(x, otherKem)
+      theirSs = kemreject(~seed, theirCt)
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, h(theirCt)>)
+      transcript = h(<'v6', myKh, theirKh, h(theirCt), h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~mySs>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'reply', replyTag, theirCt>) ]
+  --[ Neq(otherKem, kempk(~seed))
+    , Less(myEc, theirEc)
+    , Rejected(~e)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_confirmation_for_another_key_when_offered_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(x, otherKem)
+      theirSs = kemreject(~seed, theirCt)
+      transcript = h(<'v6', theirKh, myKh, h(myCt), h(theirCt)>)
+      ikm = <theirEc^~ecSk, ~mySs, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>) ]
+  --[ Neq(otherKem, kempk(~seed))
+    , Less(theirEc, myEc)
+    , Rejected(~e)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedConfirmation(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'confirm', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_reply_for_another_key_when_offered_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(x, otherKem)
+      theirSs = kemreject(~seed, theirCt)
+      replyTag = kdf(<theirEc^~ecSk, theirSs>, <'v6/reply', theirEc, myEc, theirKh, myKh, h(theirCt)>)
+      transcript = h(<'v6', theirKh, myKh, h(myCt), h(theirCt)>)
+      ikm = <theirEc^~ecSk, ~mySs, theirSs>
+      info = <theirEc, myEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'higher', info>)
+      peerTag = mac(kc, <'v6/confirm', 'lower', info>)
+      number = h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'reply', replyTag, theirCt>) ]
+  --[ Neq(otherKem, kempk(~seed))
+    , Less(theirEc, myEc)
+    , Rejected(~e)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedReply(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'reply', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_confirmation_for_another_key_when_offered_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      theirCt = kemenc(x, otherKem)
+      theirSs = kemreject(~seed, theirCt)
+      transcript = h(<'v6', myKh, theirKh, h(theirCt), h(myCt)>)
+      ikm = <theirEc^~ecSk, theirSs, ~mySs>
+      info = <myEc, theirEc, transcript>
+      root = kdf(ikm, <'v6/roots', info>)
+      kc = kdf(ikm, <'v6/kc', info>)
+      myTag = mac(kc, <'v6/confirm', 'lower', info>)
+      peerTag = mac(kc, <'v6/confirm', 'higher', info>)
+      number = h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>) ]
+  --[ Neq(otherKem, kempk(~seed))
+    , Less(myEc, theirEc)
+    , Rejected(~e)
+    , Decapsulated(~e, theirSs)
+    , OwnSecret(~e, ~mySs, theirKh)
+    , Ecdh(~e, theirEc, theirEc^~ecSk)
+    , OwnKey(~e, 'g'^~ecSk)
+    , Derived(~e, number, root, transcript)
+    , SentConfirmation(~e, root, myTag)
+    , ExpectsTag(~e, number, root, transcript, peerTag)
+    , AcceptedConfirmation(~e, number, root, transcript)
+    , SeedErased(~e)
+    , SecretErased(~e, ~mySs) ]->
+  [ PendingSeed(~e, 'confirm', number, root, transcript, peerTag)
+  , !PendingRoot(~e, root)
+  , !PendingTag(~e, root, peerTag)
+  , Out(<'ciphertext', 'confirm', myTag, myCt>) ]
+
+rule Apply_ciphertext_for_another_key_when_new:
+  let theirCt = kemenc(x, otherKem)
+  in
+  [ New(~e, ~ecSk, ~seed)
+  , In(<'ciphertext', 'reply', tag, theirCt>) ]
+  --[ Neq(otherKem, kempk(~seed))
+    , Rejected(~e) ]->
+  [ AwaitingOffer(~e, ~ecSk, ~seed, h(theirCt), kemreject(~seed, theirCt), tag)
+  , !AwaitingOfferSnapshot(~e, ~ecSk, ~seed, h(theirCt), kemreject(~seed, theirCt), tag) ]
+#endif
+
+#ifdef STEPBACK
+rule Flag_confirmation_mismatch:
+  [ !Expected(~e, number, root, transcript, peerTag)
+  , In(<'ciphertext', 'confirm', tag, theirCt>) ]
+  --[ Neq(tag, peerTag)
+    , Flagged(~e, number, root, tag) ]->
+  [ ]
+#endif
+
+#ifdef not CONFIRMFIRST
+rule Check_confirmation_when_seeded:
+  [ !Expected(~e, number, root, transcript, peerTag)
+  , In(<'ciphertext', 'confirm', peerTag, theirCt>) ]
+  --[ PeerConfirmed(~e, number, root, transcript) ]->
+  [ ]
+#endif
+
+#ifdef STEPBACK & TOKENS
+rule Step_back_to_new:
+  [ !New(~e, ~ecSk, ~seed) ]
+  --[ StepBack(~e), StepBackTo(~e, ~e) ]->
+  [ Use(~e, ~e) ]
+
+rule Step_back_to_offered:
+  [ !Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs) ]
+  --[ StepBack(~e)
+    , StepBackToOffered(~e)
+    , StepBackTo(~e, ~mySs) ]->
+  [ Use(~e, ~mySs) ]
+
+rule Step_back_to_awaiting_offer:
+  [ !AwaitingOffer(~e, ~ecSk, ~seed, theirCtHash, theirSs, tag, ~a) ]
+  --[ StepBack(~e), StepBackTo(~e, ~a) ]->
+  [ Use(~e, ~a) ]
+#endif
+
+#ifdef STEPBACK & not TOKENS
+rule Step_back_to_new:
+  [ !EcKey(~e, ~ecSk), !SeedOf(~e, ~seed) ]
+  --[ StepBack(~e) ]->
+  [ New(~e, ~ecSk, ~seed) ]
+
+rule Step_back_to_offered:
+  [ !OfferedSnapshot(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs) ]
+  --[ StepBack(~e)
+    , StepBackToOffered(~e) ]->
+  [ Offered(~e, ~ecSk, ~seed, theirEc, theirKh, myCt, ~mySs) ]
+
+rule Step_back_to_awaiting_offer:
+  [ !AwaitingOfferSnapshot(~e, ~ecSk, ~seed, theirCtHash, theirSs, tag) ]
+  --[ StepBack(~e) ]->
+  [ AwaitingOffer(~e, ~ecSk, ~seed, theirCtHash, theirSs, tag) ]
+#endif
+
+#ifdef KEYCHANGE
+rule Accept_key_change:
+  let myEc = 'g'^~ecSk2
+      myKem = kempk(~seed2)
+      theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+      replyTag = kdf(<theirEc^~ecSk2, ~k>, <'v6/reply', myEc, theirEc, h(myKem), theirKh, h(myCt)>)
+  in
+  [ !EcKey(~e, ~ecSk)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~e2), Fr(~ecSk2), Fr(~seed2), Fr(~k) ]
+  --[ KeyChanged(~e, ~e2)
+    , Created(~e2, myEc, myKem)
+    , Encapsulated(~e2, ~k, theirKem)
+    , OwnSecret(~e2, ~k, theirKh)
+    , Ecdh(~e2, theirEc, theirEc^~ecSk2) ]->
+  [ Offered(~e2, ~ecSk2, ~seed2, theirEc, theirKh, myCt, ~k)
+  , !OfferedSnapshot(~e2, ~ecSk2, ~seed2, theirEc, theirKh, myCt, ~k)
+  , !EcKey(~e2, ~ecSk2)
+  , !SeedOf(~e2, ~seed2)
+  , !Peer(~e2, <myEc, h(myKem)>, <theirEc, theirKh>)
+  , !HeldSecret(~e2, ~k)
+  , Out(<'offer', myEc, myKem>)
+  , Out(<'ciphertext', 'reply', replyTag, myCt>) ]
+#endif
+
+rule Show_number_as_lower:
+  [ !Peer(~e, <myEc, myKh>, <theirEc, theirKh>) ]
+  --[ Less(myEc, theirEc) ]->
+  [ !Number(~e, h(<'safety/v3', <myEc, myKh>, <theirEc, theirKh>>)) ]
+
+rule Show_number_as_higher:
+  [ !Peer(~e, <myEc, myKh>, <theirEc, theirKh>) ]
+  --[ Less(theirEc, myEc) ]->
+  [ !Number(~e, h(<'safety/v3', <theirEc, theirKh>, <myEc, myKh>>)) ]
+
+rule Compare_numbers:
+  [ !Number(~eA, number), !Number(~eB, number) ]
+  --[ Neq(~eA, ~eB)
+    , Compared(~eA, ~eB, number) ]->
+  [ ]
+
+rule Reveal_ec:
+  [ !EcKey(~e, ~ecSk) ] --[ RevealEC(~e) ]-> [ Out(~ecSk) ]
+
+rule Reveal_seed:
+  [ !SeedOf(~e, ~seed) ] --[ RevealSeed(~e) ]-> [ Out(~seed) ]
+
+rule Reveal_record_when_new_or_awaiting_offer:
+  [ !EcKey(~e, ~ecSk), !SeedOf(~e, ~seed) ]
+  --[ RevealRecord(~e), RevealEC(~e), RevealSeed(~e) ]->
+  [ Out(<~ecSk, ~seed>) ]
+
+rule Reveal_record_when_offered:
+  [ !EcKey(~e, ~ecSk), !SeedOf(~e, ~seed), !HeldSecret(~e, ~k) ]
+  --[ RevealRecord(~e), RevealEC(~e), RevealSeed(~e), RevealHeldSecret(~e), RevealedSecret(~e, ~k) ]->
+  [ Out(<~ecSk, ~seed, ~k>) ]
+
+rule Reveal_record_when_pending_seed:
+  [ !PendingRoot(~e, root), !PendingTag(~e, root, peerTag) ]
+  --[ RevealRecord(~e), RevealPendingSeed(~e), RevealedRoot(~e, root) ]->
+  [ Out(<root, peerTag>) ]
+
+#ifdef not CONFIRMFIRST
+rule Reveal_record_when_seeded:
+  [ !SeededChains(~e, chains), !Expected(~e, number, root, transcript, peerTag) ]
+  --[ RevealRecord(~e), RevealSeededRecord(~e) ]->
+  [ Out(<chains, peerTag>) ]
+#endif
+
+#ifdef CONFIRMFIRST
+rule Reveal_record_when_seeded:
+  [ !SeededChains(~e, chains) ]
+  --[ RevealRecord(~e), RevealSeededRecord(~e) ]->
+  [ Out(chains) ]
+#endif
+
+#ifdef KEMBROKEN
+rule Reveal_encapsulated_secret:
+  [ !HeldSecret(~e, ~k) ] --[ RevealEncapsulated(~e) ]-> [ Out(~k) ]
+#endif
+
+#ifdef not CONFIRMFIRST
+lemma exec_three_transfers:
+  exists-trace
+  "Ex eA eB n root t kA kB kemA kemB #ea #eb #ra #sa #cb #sb #c.
+      Encapsulated(eB, kB, kemA) @ eb & Encapsulated(eA, kA, kemB) @ ea
+    & AcceptedReply(eA, n, root, t) @ ra & Seeded(eA, n, root) @ sa
+    & AcceptedConfirmation(eB, n, root, t) @ cb & Seeded(eB, n, root) @ sb
+    & Compared(eA, eB, n) @ c
+    & #eb < #ea & #ea < #ra & #ra < #sa & #sa < #cb & #cb < #sb
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+lemma exec_crossed_offers:
+  exists-trace
+  "Ex eA eB n root t kA kB kemA kemB #ea #eb #ra #rb #sa #sb #pa #pb #c.
+      Encapsulated(eA, kA, kemB) @ ea & Encapsulated(eB, kB, kemA) @ eb
+    & AcceptedReply(eA, n, root, t) @ ra & AcceptedReply(eB, n, root, t) @ rb
+    & Seeded(eA, n, root) @ sa & Seeded(eB, n, root) @ sb
+    & PeerConfirmed(eA, n, root, t) @ pa & PeerConfirmed(eB, n, root, t) @ pb
+    & Compared(eA, eB, n) @ c
+    & #ea < #eb & #eb < #ra & #ra < #rb & #rb < #sa & #sa < #sb
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+
+#ifdef not CONFIRMFIRST
+lemma exec_ciphertext_before_offer:
+  exists-trace
+  "Ex eA eB n root t kA kB kemA kemB #ea #eb #da #sa #cb #sb #c.
+      Encapsulated(eB, kB, kemA) @ eb & Decapsulated(eA, kB) @ da
+    & Encapsulated(eA, kA, kemB) @ ea & Seeded(eA, n, root) @ sa
+    & AcceptedConfirmation(eB, n, root, t) @ cb & Seeded(eB, n, root) @ sb
+    & Compared(eA, eB, n) @ c
+    & #eb < #da & #da < #ea & #ea < #sa & #sa < #cb & #cb < #sb
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+#ifdef not CONFIRMFIRST
+lemma exec_lost_last_transfer:
+  exists-trace
+  "Ex eA eB n root t #ra #sa #c.
+      AcceptedReply(eA, n, root, t) @ ra & Seeded(eA, n, root) @ sa
+    & Compared(eA, eB, n) @ c
+    & not (Ex k #r. Decapsulated(eB, k) @ r)
+    & not (Ex m o #r. Seeded(eB, m, o) @ r)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+lemma exec_refused_seeding_until_limit:
+  exists-trace
+  "Ex eA eB n root t #ra #cb #sb #d #c.
+      AcceptedReply(eA, n, root, t) @ ra & PendingSeedDropped(eA) @ d
+    & AcceptedConfirmation(eB, n, root, t) @ cb & Seeded(eB, n, root) @ sb
+    & Compared(eA, eB, n) @ c
+    & #sb < #d
+    & not (Ex m o #r. Seeded(eA, m, o) @ r)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+
+#ifdef STEPBACK
+lemma exec_step_back_to_offered_recovers:
+  exists-trace
+  "Ex eA eB n root t #ra #b #ca #sa #sb #c.
+      AcceptedReply(eA, n, root, t) @ ra & StepBack(eA) @ b
+    & AcceptedConfirmation(eA, n, root, t) @ ca & Seeded(eA, n, root) @ sa
+    & Seeded(eB, n, root) @ sb
+    & Compared(eA, eB, n) @ c
+    & #ra < #sb & #sb < #b & #b < #ca & #ca < #sa
+    & not (Ex m o #r. Seeded(eA, m, o) @ r & #r < #b)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)"
+
+lemma exec_step_back_to_offered_recovers_path [heuristic={state_first}]:
+  exists-trace
+  "Ex eA eB n root t #ra #b #ca #sa #sb #c #cb.
+      AcceptedReply(eA, n, root, t) @ ra & StepBack(eA) @ b
+    & AcceptedConfirmation(eA, n, root, t) @ ca & Seeded(eA, n, root) @ sa
+    & Seeded(eB, n, root) @ sb
+    & Compared(eA, eB, n) @ c
+    & AcceptedConfirmation(eB, n, root, t) @ cb
+    & #ra < #cb & #cb < #sb
+    & #ra < #sb & #sb < #b & #b < #ca & #ca < #sa
+    & not (Ex m o #r. Seeded(eA, m, o) @ r & #r < #b)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)"
+#endif
+
+#ifdef KEYCHANGE
+lemma exec_key_change:
+  exists-trace
+  "Ex eA eB eA2 eB2 n root n2 root2 ec kem #s1 #s2 #c1 #nb #ka #s3 #s4 #c2.
+      Seeded(eA, n, root) @ s1 & Seeded(eB, n, root) @ s2 & Compared(eA, eB, n) @ c1
+    & Created(eB2, ec, kem) @ nb & KeyChanged(eA, eA2) @ ka
+    & Seeded(eA2, n2, root2) @ s3 & Seeded(eB2, n2, root2) @ s4 & Compared(eA2, eB2, n2) @ c2
+    & #s1 < #nb & #s2 < #nb & #nb < #ka
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+#ifdef KEYCHANGE
+lemma exec_key_change_path [heuristic={state_first}]:
+  exists-trace
+  "Ex eA eB eA2 eB2 n root t n2 root2 t2 ec kem kA kB kemA kemB kB2 kemA2
+      #eb #cb #s2 #ea #ra #s1 #c1 #nb #ka #eb2 #rb2 #s4 #ca2 #s3 #c2.
+      Encapsulated(eB, kB, kemA) @ eb & AcceptedConfirmation(eB, n, root, t) @ cb
+    & Seeded(eB, n, root) @ s2
+    & Encapsulated(eA, kA, kemB) @ ea & AcceptedReply(eA, n, root, t) @ ra
+    & Seeded(eA, n, root) @ s1
+    & Compared(eA, eB, n) @ c1
+    & Created(eB2, ec, kem) @ nb & KeyChanged(eA, eA2) @ ka
+    & Encapsulated(eB2, kB2, kemA2) @ eb2 & AcceptedReply(eB2, n2, root2, t2) @ rb2
+    & Seeded(eB2, n2, root2) @ s4
+    & AcceptedConfirmation(eA2, n2, root2, t2) @ ca2 & Seeded(eA2, n2, root2) @ s3
+    & Compared(eA2, eB2, n2) @ c2
+    & #eb < #ea & #ea < #ra & #ra < #s1 & #s1 < #cb & #cb < #s2 & #s2 < #c1 & #c1 < #nb
+    & #nb < #ka & #ka < #eb2 & #eb2 < #rb2 & #rb2 < #s4 & #s4 < #ca2 & #ca2 < #s3 & #s3 < #c2
+    & (All e ec2 kem2 #i. Created(e, ec2, kem2) @ i ==> e = eA | e = eB | e = eA2 | e = eB2)
+    & (All x y #i. KeyChanged(x, y) @ i ==> #i = #ka)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+lemma no_decapsulation_after_derivation:
+  "All e n root t x #d #j.
+      Derived(e, n, root, t) @ d & Decapsulated(e, x) @ j & #d < #j
+    ==> Ex #b. StepBack(e) @ b"
+
+lemma compared_binds_both_identities [reuse]:
+  "All eA eB n #c.
+      Compared(eA, eB, n) @ c
+    ==> Ex ecA kemA ecB kemB #i #j.
+          Created(eA, ecA, kemA) @ i & Created(eB, ecB, kemB) @ j
+        & ( n = h(<'safety/v3', <ecA, h(kemA)>, <ecB, h(kemB)>>)
+          | n = h(<'safety/v3', <ecB, h(kemB)>, <ecA, h(kemA)>>) )"
+
+#ifdef not KEMBROKEN
+lemma own_secret [reuse]:
+  "All eA eB ec kem k #e #c #j.
+      OwnSecret(eA, k, h(kem)) @ e & Created(eB, ec, kem) @ c & KU(k) @ j
+    ==> (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)"
+#endif
+
+lemma ecdh_secret [reuse]:
+  "All eA eB ecB kemB z #e #c #j.
+      Ecdh(eA, ecB, z) @ e & Created(eB, ecB, kemB) @ c & KU(z) @ j
+    ==> (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)"
+
+lemma ec_key_names_one_identity [reuse]:
+  "All e1 e2 ec kem #i #j.
+      OwnKey(e1, ec) @ i & Created(e2, ec, kem) @ j
+    ==> e1 = e2"
+
+lemma seed_revealed_before_seeding [reuse]:
+  "All e n root #r #s.
+      RevealSeed(e) @ r & Seeded(e, n, root) @ s
+    ==> #r < #s | (Ex #b. StepBack(e) @ b)"
+
+lemma pending_root_revealed_before_seeding [reuse]:
+  "All e n root #r #s.
+      RevealPendingSeed(e) @ r & Seeded(e, n, root) @ s
+    ==> #r < #s | (Ex #b. StepBack(e) @ b)"
+
+#ifdef not KEMBROKEN & not STEPBACK
+lemma root_secrecy_compared_peer_seed_only [reuse, heuristic={secrets_first}]:
+  "All eA eB n root #c #s #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k
+    ==> (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+#endif
+
+#ifdef not KEMBROKEN & STEPBACK
+lemma root_secrecy_compared_peer_seed_only [reuse, heuristic={root_holder}]:
+  "All eA eB n root #c #s #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k
+    ==> (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+#endif
+
+lemma root_secrecy_compared [heuristic={keys_first}]:
+  "All eA eB n root #c #s #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k
+    ==> (Ex #r. RevealSeed(eA) @ r)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+
+lemma root_secrecy_compared_classical [heuristic={keys_first}]:
+  "All eA eB n root #c #s #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k
+    ==> (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+
+#ifdef KEYCHANGE & not STEPBACK & not KEMBROKEN
+lemma agreement_compared [heuristic={keys_not_chain}]:
+  "All eA eB n rootA rootB #c #s #t.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    ==> rootA = rootB
+      | (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. StepBack(eA) @ r)
+      | (Ex #r. StepBack(eB) @ r)"
+#else
+lemma agreement_compared [heuristic={keys_first}]:
+  "All eA eB n rootA rootB #c #s #t.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    ==> rootA = rootB
+      | (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. StepBack(eA) @ r)
+      | (Ex #r. StepBack(eB) @ r)"
+#endif
+
+#ifdef CONFIRMFIRST
+lemma exec_three_transfers_and_confirmation:
+  exists-trace
+  "Ex eA eB n root t #ra #cb #sb #pa #sa #c.
+      AcceptedReply(eA, n, root, t) @ ra
+    & AcceptedConfirmation(eB, n, root, t) @ cb & Seeded(eB, n, root) @ sb
+    & PeerConfirmed(eA, n, root, t) @ pa & Seeded(eA, n, root) @ sa
+    & Compared(eA, eB, n) @ c
+    & #ra < #cb & #cb < #sb & #sb < #sa
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+#ifdef not CONFIRMFIRST
+lemma forged_reply_tag_breaks_agreement:
+  exists-trace
+  "Ex eA eB n rootA rootB #c #s #t.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & not (rootA = rootB)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+#ifdef STEPBACK
+lemma step_back_breaks_agreement:
+  exists-trace
+  "Ex eA eB n rootA rootB t0 #c #s #t #d #b.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & Derived(eA, n, rootB, t0) @ d & StepBack(eA) @ b
+    & #d < #b & #b < #s
+    & not (rootA = rootB)
+    & (All m o #r. Seeded(eA, m, o) @ r ==> #r = #s)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)"
+
+lemma step_back_breaks_agreement_path [heuristic={state_first}]:
+  exists-trace
+  "Ex eA eB n rootA rootB t0 k1 k2 kem #c #s #t #d #b #e1 #e2.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & Derived(eA, n, rootB, t0) @ d & StepBack(eA) @ b
+    & Encapsulated(eA, k1, kem) @ e1 & Encapsulated(eA, k2, kem) @ e2
+    & #e1 < #d & #d < #b & #b < #e2 & #e2 < #s
+    & not (rootA = rootB)
+    & (All m o #r. Seeded(eA, m, o) @ r ==> #r = #s)
+    & (All e ec kem2 #i. Created(e, ec, kem2) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)"
+#endif
+
+lemma k2_forward_secrecy [heuristic={keys_first}]:
+  "All eA eB n root #c #s #t #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & Seeded(eB, n, root) @ t & K(root) @ k
+    ==> (Ex #r. RevealSeed(eA) @ r & #r < #s)
+      | (Ex #r. RevealSeed(eB) @ r & #r < #t)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #s)
+      | (Ex #r. RevealPendingSeed(eB) @ r & #r < #t)
+      | (Ex #b. StepBack(eA) @ b)
+      | (Ex #b. StepBack(eB) @ b)"
+
+lemma k2_encapsulated_secrets [heuristic={keys_first}]:
+  "All eA eB n root kA kemB ecB #c #s #t #e #cr #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & Seeded(eB, n, root) @ t
+    & Encapsulated(eA, kA, kemB) @ e & Created(eB, ecB, kemB) @ cr & K(kA) @ k
+    ==> (Ex #r. RevealSeed(eB) @ r & #r < #t)
+      | (Ex #r. RevealHeldSecret(eA) @ r & #r < #s)
+      | (Ex #b. StepBack(eA) @ b)
+      | (Ex #b. StepBack(eB) @ b)"
+
+lemma k2_window_pending_seed:
+  exists-trace
+  "Ex eA eB n root #c #t #p #k.
+      Compared(eA, eB, n) @ c & Seeded(eB, n, root) @ t
+    & RevealPendingSeed(eA) @ p & K(root) @ k
+    & #t < #p
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+
+#ifdef STEPBACK
+lemma k2_window_step_back:
+  exists-trace
+  "Ex eA eB n root t0 #c #t #d #b #p #k.
+      Compared(eA, eB, n) @ c & Seeded(eB, n, root) @ t
+    & Derived(eA, n, root, t0) @ d
+    & StepBack(eA) @ b & RevealHeldSecret(eA) @ p & K(root) @ k
+    & #d < #b & #t < #b & #b < #p
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex #r. RevealSeed(eB) @ r)
+    & not (Ex e #r. RevealPendingSeed(e) @ r)"
+
+lemma k2_window_step_back_path [heuristic={state_first}]:
+  exists-trace
+  "Ex eA eB n root t0 kB kemA #c #t #d #b #p #k #x.
+      Compared(eA, eB, n) @ c & Seeded(eB, n, root) @ t
+    & Derived(eA, n, root, t0) @ d
+    & StepBack(eA) @ b & RevealHeldSecret(eA) @ p & K(root) @ k
+    & StepBackToOffered(eA) @ b & RevealEC(eA) @ p
+    & Encapsulated(eB, kB, kemA) @ x & Decapsulated(eA, kB) @ d
+    & #d < #b & #t < #b & #b < #p
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex #r. RevealSeed(eB) @ r)
+    & not (Ex e #r. RevealPendingSeed(e) @ r)"
+#endif
+
+#ifdef not KEMBROKEN & not CONFIRMFIRST
+lemma expected_tag_origin [reuse, heuristic={tag_record}]:
+  "All eA eB n root t tag #c #x #j.
+      Compared(eA, eB, n) @ c & ExpectsTag(eA, n, root, t, tag) @ x & KU(tag) @ j
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #j)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #j)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #j)"
+#endif
+
+#ifdef not KEMBROKEN & not STEPBACK & not KEYCHANGE & CONFIRMFIRST
+lemma expected_tag_origin [reuse, heuristic={tag_record}]:
+  "All eA eB n root t tag #c #x #j.
+      Compared(eA, eB, n) @ c & ExpectsTag(eA, n, root, t, tag) @ x & KU(tag) @ j
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #j)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #j)"
+#endif
+
+#ifdef not KEMBROKEN
+lemma confirmation_implies_peer_derived [heuristic={tag_origin}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & AcceptedConfirmation(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+#ifdef KEMBROKEN
+lemma confirmation_implies_peer_derived [heuristic={forged_tag}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & AcceptedConfirmation(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+#ifdef not KEMBROKEN
+lemma late_confirmation_implies_peer_derived [heuristic={tag_origin}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & PeerConfirmed(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+#ifdef KEMBROKEN
+lemma late_confirmation_implies_peer_derived [heuristic={forged_tag}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & PeerConfirmed(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+#ifdef not KEMBROKEN & not KEYCHANGE
+lemma confirmation_implies_peer_derived_classical [heuristic={keys_first}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & AcceptedConfirmation(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+#ifdef not KEMBROKEN & KEYCHANGE & STEPBACK
+lemma confirmation_implies_peer_derived_classical [heuristic={keys_first}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & AcceptedConfirmation(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+#ifdef not KEMBROKEN & KEYCHANGE & not STEPBACK
+lemma confirmation_implies_peer_derived_classical [heuristic={keys_not_chain}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & AcceptedConfirmation(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+#ifdef KEMBROKEN
+lemma confirmation_implies_peer_derived_classical [heuristic={forged_tag}]:
+  "All eA eB n root t #c #a.
+      Compared(eA, eB, n) @ c & AcceptedConfirmation(eA, n, root, t) @ a
+    ==> (Ex #d. Derived(eB, n, root, t) @ d & #d < #a)
+      | (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r & #r < #a)
+      | (Ex #r. RevealSeededRecord(eA) @ r & #r < #a)"
+#endif
+
+lemma reply_tag_implies_peer_encapsulated [heuristic={keys_first}]:
+  "All eA eB n root t x #c #a #d.
+      Compared(eA, eB, n) @ c & AcceptedReply(eA, n, root, t) @ a & Decapsulated(eA, x) @ d
+    ==> (Ex kem #e. Encapsulated(eB, x, kem) @ e)
+      | (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #b. StepBack(eA) @ b)"
+
+#ifdef not KEMBROKEN
+lemma reflected_secret_never_shared [heuristic={reflected_pair}]:
+  "All eA eB n z x y info kemx kemy #c #e1 #e2 #s #t.
+      Compared(eA, eB, n) @ c
+    & Encapsulated(eA, x, kemx) @ e1 & Encapsulated(eA, y, kemy) @ e2
+    & Seeded(eA, n, kdf(<z, x, y>, info)) @ s & Seeded(eB, n, kdf(<z, x, y>, info)) @ t
+    ==> F"
+#endif
+
+#ifdef not CONFIRMFIRST
+lemma substituted_reply_is_accepted:
+  exists-trace
+  "Ex eA eB n root x #c #s #d #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s
+    & Decapsulated(eA, x) @ d & K(x) @ k & #k < #d
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+#ifdef not KEMBROKEN
+lemma substituted_reply_root_secret [heuristic={keys_first}]:
+  "All eA eB n root x #c #s #d #j #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s
+    & Decapsulated(eA, x) @ d & K(x) @ j & K(root) @ k
+    ==> (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+#endif
+
+#ifdef KEMBROKEN
+lemma substituted_reply_root_secret [heuristic={forged_tag}]:
+  "All eA eB n root x #c #s #d #j #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s
+    & Decapsulated(eA, x) @ d & K(x) @ j & K(root) @ k
+    ==> (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. RevealHeldSecret(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+#endif
+
+lemma kem_gives_no_binding:
+  exists-trace
+  "Ex eA eB x #i #j.
+      Decapsulated(eA, x) @ i & Decapsulated(eB, x) @ j & not (eA = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)"
+
+lemma no_unknown_key_share:
+  "All eA eB nA nB root #s #t.
+      Seeded(eA, nA, root) @ s & Seeded(eB, nB, root) @ t & not (eA = eB)
+    ==> nA = nB
+      & (Ex ecA kemA ecB kemB #i #j.
+          Created(eA, ecA, kemA) @ i & Created(eB, ecB, kemB) @ j
+        & ( nA = h(<'safety/v3', <ecA, h(kemA)>, <ecB, h(kemB)>>)
+          | nA = h(<'safety/v3', <ecB, h(kemB)>, <ecA, h(kemA)>>) ))"
+
+#ifdef not KEMBROKEN
+lemma kci_actor_keys_revealed_still_agrees:
+  exists-trace
+  "Ex eA eB n root #ra #rs #c #sa #sb.
+      RevealEC(eA) @ ra & RevealSeed(eA) @ rs
+    & Seeded(eA, n, root) @ sa & Seeded(eB, n, root) @ sb & Compared(eA, eB, n) @ c
+    & #rs < #sa
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex #r. RevealEC(eB) @ r)
+    & not (Ex #r. RevealSeed(eB) @ r)
+    & not (Ex e #r. RevealHeldSecret(e) @ r)
+    & not (Ex e #r. RevealPendingSeed(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+#ifdef not KEMBROKEN
+lemma reflected_secret_root_secret [heuristic={root_reflected}]:
+  "All eA eB n root x kem #c #e #d #s #k.
+      Compared(eA, eB, n) @ c & Encapsulated(eA, x, kem) @ e & Decapsulated(eA, x) @ d
+    & Seeded(eA, n, root) @ s & K(root) @ k
+    ==> (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+#endif
+
+#ifdef not KEMBROKEN
+lemma reflected_secret_never_agrees [heuristic={reflected_pair}]:
+  "All eA eB n root x kem #c #e #d #s #t.
+      Compared(eA, eB, n) @ c & Encapsulated(eA, x, kem) @ e & Decapsulated(eA, x) @ d
+    & Seeded(eA, n, root) @ s & Seeded(eB, n, root) @ t
+    ==> (Ex #b. StepBack(eA) @ b)
+      | (Ex #b. StepBack(eB) @ b)"
+
+lemma exec_reflected_secret_with_peer_seed_revealed:
+  exists-trace
+  "Ex eA eB n root x kem #r #c #e #d #s.
+      RevealSeed(eB) @ r & Compared(eA, eB, n) @ c
+    & Encapsulated(eA, x, kem) @ e & Decapsulated(eA, x) @ d & Seeded(eA, n, root) @ s
+    & (All e2 ec k #i. Created(e2, ec, k) @ i ==> e2 = eA | e2 = eB)
+    & not (Ex e2 #q. StepBack(e2) @ q)"
+#endif
+
+#ifdef STEPBACK & not KEMBROKEN
+lemma exec_reflected_secret_with_peer_seed_revealed_path [heuristic={state_first}]:
+  exists-trace
+  "Ex eA eB n root x kem #r #c #e #d #s #q.
+      RevealSeed(eB) @ r & Compared(eA, eB, n) @ c
+    & Encapsulated(eA, x, kem) @ e & Decapsulated(eA, x) @ d & Seeded(eA, n, root) @ s
+    & RevealEC(eB) @ q
+    & #e < #d & #r < #d & #q < #d & #d < #s
+    & (All e2 ec k #i. Created(e2, ec, k) @ i ==> e2 = eA | e2 = eB)
+    & not (Ex e2 #q2. StepBack(e2) @ q2)"
+#endif
+
+#ifdef REJECTION
+lemma implicit_rejection_is_caught:
+  "All e n root t #j #d.
+      Rejected(e) @ j & Derived(e, n, root, t) @ d
+    ==> (Ex #r. RevealSeed(e) @ r)
+      | (Ex #b. StepBack(e) @ b)"
+
+lemma exec_rejection_after_seed_reveal:
+  exists-trace
+  "Ex e n root t #r #j #d.
+      RevealSeed(e) @ r & Rejected(e) @ j & Derived(e, n, root, t) @ d
+    & not (Ex e2 #b. StepBack(e2) @ b)"
+#endif
+
+#ifdef STEPBACK
+lemma exec_step_back_mismatch_is_flagged:
+  exists-trace
+  "Ex eA eB n rootA rootB tag #c #s #t #o #f.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & not (rootA = rootB)
+    & SentConfirmation(eB, rootB, tag) @ o & Flagged(eA, n, rootA, tag) @ f
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)"
+
+lemma exec_step_back_mismatch_is_flagged_path [heuristic={state_first}]:
+  exists-trace
+  "Ex eA eB n rootA rootB tag t0 k1 k2 kem #c #s #t #o #f #d #b #e1 #e2.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & not (rootA = rootB)
+    & SentConfirmation(eB, rootB, tag) @ o & Flagged(eA, n, rootA, tag) @ f
+    & Derived(eA, n, rootB, t0) @ d & StepBack(eA) @ b
+    & Encapsulated(eA, k1, kem) @ e1 & Encapsulated(eA, k2, kem) @ e2
+    & #e1 < #d & #d < #b & #b < #e2 & #e2 < #s & #s < #f
+    & (All e ec kem2 #i. Created(e, ec, kem2) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)"
+
+#endif
+
+#ifdef KEMBROKEN
+lemma root_secrecy_compared_kem_broken [heuristic={keys_first}]:
+  "All eA eB n root #c #s #k.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, root) @ s & K(root) @ k
+    ==> (Ex #r. RevealEC(eA) @ r)
+      | (Ex #r. RevealEC(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+#endif
+
+#ifdef CONFIRMFIRST
+lemma agreement_compared_against_every_ec_key [heuristic={confirmed_pair}]:
+  "All eA eB n rootA rootB #c #s #t.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    ==> rootA = rootB
+      | (Ex #r. RevealSeed(eA) @ r)
+      | (Ex #r. RevealSeed(eB) @ r)
+      | (Ex #r. StepBack(eA) @ r)
+      | (Ex #r. StepBack(eB) @ r)
+      | (Ex #r. RevealPendingSeed(eA) @ r)
+      | (Ex #r. RevealPendingSeed(eB) @ r)"
+#endif
+
+#ifdef REJECTION & not STEPBACK & not KEYCHANGE
+lemma exec_reflected_secret_with_peer_seed_revealed_path [heuristic={state_first}]:
+  exists-trace
+  "Ex eA eB n root x kem #r #c #e #d #s #q.
+      RevealSeed(eB) @ r & Compared(eA, eB, n) @ c
+    & Encapsulated(eA, x, kem) @ e & Decapsulated(eA, x) @ d & Seeded(eA, n, root) @ s
+    & RevealEC(eB) @ q
+    & #e < #d & #r < #d & #q < #d & #d < #s
+    & (All e2 ec k #i. Created(e2, ec, k) @ i ==> e2 = eA | e2 = eB)
+    & not (Ex e2 #q2. StepBack(e2) @ q2)"
+
+lemma forged_reply_tag_breaks_agreement_path:
+  exists-trace
+  "Ex eA eB n rootA rootB #c #s #t.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & not (rootA = rootB)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)
+    & not (Ex e #j. Rejected(e) @ j)"
+#endif
+
+#ifdef STEPBACK & TOKENS
+lemma exec_three_transfers_path [heuristic={token_first}]:
+  exists-trace
+  "Ex eA eB n root t kA kB kemA kemB #ea #eb #ra #sa #cb #sb #c.
+      Encapsulated(eB, kB, kemA) @ eb & Encapsulated(eA, kA, kemB) @ ea
+    & AcceptedReply(eA, n, root, t) @ ra & Seeded(eA, n, root) @ sa
+    & AcceptedConfirmation(eB, n, root, t) @ cb & Seeded(eB, n, root) @ sb
+    & Compared(eA, eB, n) @ c
+    & #eb < #ea & #ea < #ra & #ra < #sa & #sa < #cb & #cb < #sb
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)
+    & not (Ex m o u. Derived(eB, m, o, u) @ eb)
+    & not (Ex m o u. Derived(eA, m, o, u) @ ea)
+    & not (Ex k kem. Encapsulated(eA, k, kem) @ ra)"
+
+lemma exec_crossed_offers_path [heuristic={token_first}]:
+  exists-trace
+  "Ex eA eB n root t kA kB kemA kemB #ea #eb #ra #rb #sa #sb #pa #pb #c.
+      Encapsulated(eA, kA, kemB) @ ea & Encapsulated(eB, kB, kemA) @ eb
+    & AcceptedReply(eA, n, root, t) @ ra & AcceptedReply(eB, n, root, t) @ rb
+    & Seeded(eA, n, root) @ sa & Seeded(eB, n, root) @ sb
+    & PeerConfirmed(eA, n, root, t) @ pa & PeerConfirmed(eB, n, root, t) @ pb
+    & Compared(eA, eB, n) @ c
+    & #ea < #eb & #eb < #ra & #ra < #rb & #rb < #sa & #sa < #sb
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)
+    & not (Ex m o u. Derived(eB, m, o, u) @ eb)
+    & not (Ex m o u. Derived(eA, m, o, u) @ ea)
+    & not (Ex k kem. Encapsulated(eA, k, kem) @ ra)
+    & not (Ex k kem. Encapsulated(eB, k, kem) @ rb)"
+
+lemma exec_ciphertext_before_offer_path [heuristic={token_first}]:
+  exists-trace
+  "Ex eA eB n root t kA kB kemA kemB #ea #eb #da #sa #cb #sb #c.
+      Encapsulated(eB, kB, kemA) @ eb & Decapsulated(eA, kB) @ da
+    & Encapsulated(eA, kA, kemB) @ ea & Seeded(eA, n, root) @ sa
+    & AcceptedConfirmation(eB, n, root, t) @ cb & Seeded(eB, n, root) @ sb
+    & Compared(eA, eB, n) @ c
+    & #eb < #da & #da < #ea & #ea < #sa & #sa < #cb & #cb < #sb
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)
+    & not (Ex m o u. Derived(eB, m, o, u) @ eb)
+    & not (Ex m o u. Derived(eA, m, o, u) @ da)
+    & Derived(eA, n, root, t) @ ea"
+
+lemma exec_reflected_secret_with_peer_seed_revealed_token_path [heuristic={token_first}]:
+  exists-trace
+  "Ex eA eB n root x kem u0 #r #c #e #d #s #q.
+      RevealSeed(eB) @ r & Compared(eA, eB, n) @ c
+    & Encapsulated(eA, x, kem) @ e & Decapsulated(eA, x) @ d & Seeded(eA, n, root) @ s
+    & RevealEC(eB) @ q
+    & #e < #d & #r < #d & #q < #d & #d < #s
+    & (All e2 ec k #i. Created(e2, ec, k) @ i ==> e2 = eA | e2 = eB)
+    & not (Ex e2 #q2. StepBack(e2) @ q2)
+    & not (Ex m o u. Derived(eA, m, o, u) @ e)
+    & Derived(eA, n, root, u0) @ d"
+
+lemma step_back_breaks_agreement_token_path [heuristic={pin_first}]:
+  exists-trace
+  "Ex eA eB n rootA rootB t0 k1 k2 kem #c #s #t #d #b #e1 #e2 kB kemB2 tB t2 #eb #cb.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & Derived(eA, n, rootB, t0) @ d & StepBack(eA) @ b
+    & Encapsulated(eA, k1, kem) @ e1 & Encapsulated(eA, k2, kem) @ e2
+    & #e1 < #d & #d < #b & #b < #e2 & #e2 < #s
+    & not (rootA = rootB)
+    & (All m o #r. Seeded(eA, m, o) @ r ==> #r = #s)
+    & (All e ec kem2 #i. Created(e, ec, kem2) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & StepBackTo(eA, eA) @ b
+    & not (Ex m o u. Derived(eA, m, o, u) @ e1)
+    & Derived(eA, n, rootA, t2) @ e2
+    & Encapsulated(eB, kB, kemB2) @ eb & not (Ex m o u. Derived(eB, m, o, u) @ eb)
+    & AcceptedConfirmation(eB, n, rootB, tB) @ cb & #eb < #d & #cb < #t
+    & not (Ex k3 kem3. Encapsulated(eA, k3, kem3) @ d)
+    & AcceptedReply(eA, n, rootB, t0) @ d
+    & #d < #cb
+    & (All m o u #r. Derived(eA, m, o, u) @ r ==> #r = #d | #r = #e2)
+    & (All k3 kem3 #r. Encapsulated(eA, k3, kem3) @ r ==> #r = #e1 | #r = #e2)
+    & (All m o u #r. Derived(eB, m, o, u) @ r ==> #r = #cb)
+    & (All k3 kem3 #r. Encapsulated(eB, k3, kem3) @ r ==> #r = #eb)"
+
+lemma exec_step_back_mismatch_is_flagged_token_path [heuristic={pin_first}]:
+  exists-trace
+  "Ex eA eB n rootA rootB tag t0 k1 k2 kem #c #s #t #o #f #d #b #e1 #e2 kB kemB2 tB t2 #eb #cb.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & not (rootA = rootB)
+    & SentConfirmation(eB, rootB, tag) @ o & Flagged(eA, n, rootA, tag) @ f
+    & Derived(eA, n, rootB, t0) @ d & StepBack(eA) @ b
+    & Encapsulated(eA, k1, kem) @ e1 & Encapsulated(eA, k2, kem) @ e2
+    & #e1 < #d & #d < #b & #b < #e2 & #e2 < #s & #s < #f
+    & (All e ec kem2 #i. Created(e, ec, kem2) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealEC(e) @ r)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & StepBackTo(eA, eA) @ b
+    & not (Ex m o u. Derived(eA, m, o, u) @ e1)
+    & Derived(eA, n, rootA, t2) @ e2
+    & Encapsulated(eB, kB, kemB2) @ eb & not (Ex m o u. Derived(eB, m, o, u) @ eb)
+    & AcceptedConfirmation(eB, n, rootB, tB) @ cb & #eb < #d & #cb < #t
+    & not (Ex k3 kem3. Encapsulated(eA, k3, kem3) @ d)
+    & AcceptedReply(eA, n, rootB, t0) @ d
+    & #d < #cb
+    & (All m o u #r. Derived(eA, m, o, u) @ r ==> #r = #d | #r = #e2)
+    & (All k3 kem3 #r. Encapsulated(eA, k3, kem3) @ r ==> #r = #e1 | #r = #e2)
+    & (All m o u #r. Derived(eB, m, o, u) @ r ==> #r = #cb)
+    & (All k3 kem3 #r. Encapsulated(eB, k3, kem3) @ r ==> #r = #eb)"
+
+lemma seed_secret [reuse]:
+  "All e ec seed #i #j.
+      Created(e, ec, kempk(seed)) @ i & KU(seed) @ j
+    ==> Ex #r. RevealSeed(e) @ r"
+
+lemma forged_reply_tag_breaks_agreement_path [heuristic={fail_first}]:
+  exists-trace
+  "Ex eA eB n rootA rootB tA kA kB kemA kemB tB #c #s #t #q #ra #ea #eb #rb.
+      Compared(eA, eB, n) @ c & Seeded(eA, n, rootA) @ s & Seeded(eB, n, rootB) @ t
+    & not (rootA = rootB)
+    & RevealEC(eA) @ q & AcceptedReply(eA, n, rootA, tA) @ ra
+    & #q < #ra & #ra < #s
+    & Encapsulated(eA, kA, kemB) @ ea & Encapsulated(eB, kB, kemA) @ eb
+    & AcceptedReply(eB, n, rootB, tB) @ rb
+    & #ea < #ra & #eb < #rb & #rb < #t
+    & not (Ex m o u. Derived(eA, m, o, u) @ ea)
+    & not (Ex m o u. Derived(eB, m, o, u) @ eb)
+    & (All e ec kem #i. Created(e, ec, kem) @ i ==> e = eA | e = eB)
+    & not (Ex e #r. RevealSeed(e) @ r)
+    & not (Ex e #r. RevealRecord(e) @ r)
+    & not (Ex e #r. StepBack(e) @ r)"
+#endif
+
+end

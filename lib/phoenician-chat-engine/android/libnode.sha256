@@ -1,0 +1,5 @@
+# SHA-256 of the prebuilt libnode tarballs CI downloads from GitHub release
+# libnode-<key> (android/scripts/libnode.sh). Regenerate after any change to
+# android/scripts/toolchain.sh or build-node.sh.
+ed91b848f3779b99499aa32e9a2b3b87de9ad28c8cb6bca9532f83b262b7c0e4  libnode-arm64-v8a-92f64ced93369253.tar.gz
+a8f8de8d18fec62af578491570e82d90e8df2f43c22a1e761bf0ff80b98fc327  libnode-x86_64-92f64ced93369253.tar.gz

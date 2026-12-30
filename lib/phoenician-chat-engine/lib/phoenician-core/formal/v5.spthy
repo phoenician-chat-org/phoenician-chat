@@ -1,0 +1,234 @@
+/* What each rule, restriction and lemma stands for, and its code: formal/README.md */
+theory phoenician_v5
+begin
+
+builtins: diffie-hellman, hashing
+
+functions: kempk/1, kemenc/2, kemdec/2, kdf/2, chain/1
+
+equations: kemdec(kemenc(k, kempk(seed)), seed) = k
+
+restriction neq:
+  "All x y #i. Neq(x, y) @ i ==> not (x = y)"
+
+restriction byte_order_is_antisymmetric:
+  "All x y #i #j. Less(x, y) @ i & Less(y, x) @ j ==> F"
+
+rule Create_contact:
+  let myEc = 'g'^~ecSk
+      myKem = kempk(~seed)
+  in
+  [ Fr(~id), Fr(~ecSk), Fr(~seed) ]
+  --[ Created(~id, myEc, myKem) ]->
+  [ !Identity(~id, ~ecSk, ~seed)
+  , New(~id)
+  , Out(<'offer', myEc, myKem>) ]
+
+rule Apply_offer_when_new:
+  let theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+  in
+  [ !Identity(~id, ~ecSk, ~seed)
+  , New(~id)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k) ]
+  --[ Neq(theirEc, 'g'^~ecSk)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~id, ~k, theirKem) ]->
+  [ Offered(~id, theirEc, theirKh, myCt, ~k)
+  , !Peer(~id, <'g'^~ecSk, h(kempk(~seed))>, <theirEc, theirKh>)
+  , Out(<'ciphertext', kdf(~k, <'v5/kem-check', h(myCt)>), myCt>) ]
+
+rule Apply_ciphertext_when_new:
+  let theirCt = kemenc(theirSs, kempk(~seed))
+  in
+  [ !Identity(~id, ~ecSk, ~seed)
+  , New(~id)
+  , In(<'ciphertext', kdf(theirSs, <'v5/kem-check', h(theirCt)>), theirCt>) ]
+  --[ Decapsulated(~id, theirSs) ]->
+  [ AwaitingOffer(~id, h(theirCt), theirSs) ]
+
+rule Apply_ciphertext_when_offered:
+  let theirCt = kemenc(theirSs, kempk(~seed))
+  in
+  [ !Identity(~id, ~ecSk, ~seed)
+  , Offered(~id, theirEc, theirKh, myCt, ~mySs)
+  , In(<'ciphertext', kdf(theirSs, <'v5/kem-check', h(theirCt)>), theirCt>) ]
+  --[ Decapsulated(~id, theirSs) ]->
+  [ PendingSeed(~id, theirEc, theirKh, myCt, ~mySs, h(theirCt), theirSs) ]
+
+rule Apply_offer_when_awaiting_offer:
+  let theirKh = h(theirKem)
+      myCt = kemenc(~k, theirKem)
+  in
+  [ !Identity(~id, ~ecSk, ~seed)
+  , AwaitingOffer(~id, theirCtHash, theirSs)
+  , In(<'offer', theirEc, theirKem>)
+  , Fr(~k) ]
+  --[ Neq(theirEc, 'g'^~ecSk)
+    , Neq(theirKem, kempk(~seed))
+    , Encapsulated(~id, ~k, theirKem) ]->
+  [ PendingSeed(~id, theirEc, theirKh, myCt, ~k, theirCtHash, theirSs)
+  , !Peer(~id, <'g'^~ecSk, h(kempk(~seed))>, <theirEc, theirKh>)
+  , Out(<'ciphertext', kdf(~k, <'v5/kem-check', h(myCt)>), myCt>) ]
+
+rule Seed_as_lower:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      transcript = h(<myKh, theirKh, theirCtHash, h(myCt)>)
+      okm = kdf(<theirEc^~ecSk, theirSs, ~mySs>, <'v5', myEc, theirEc, transcript>)
+      number = h(<'safety/v2', <myEc, myKh>, <theirEc, theirKh>>)
+  in
+  [ !Identity(~id, ~ecSk, ~seed)
+  , PendingSeed(~id, theirEc, theirKh, myCt, ~mySs, theirCtHash, theirSs) ]
+  --[ Less(myEc, theirEc)
+    , Seeded(~id, number, okm) ]->
+  [ !SeededRecord(~id, <~ecSk, ~seed, chain(okm)>) ]
+
+rule Seed_as_higher:
+  let myEc = 'g'^~ecSk
+      myKh = h(kempk(~seed))
+      transcript = h(<theirKh, myKh, h(myCt), theirCtHash>)
+      okm = kdf(<theirEc^~ecSk, ~mySs, theirSs>, <'v5', theirEc, myEc, transcript>)
+      number = h(<'safety/v2', <theirEc, theirKh>, <myEc, myKh>>)
+  in
+  [ !Identity(~id, ~ecSk, ~seed)
+  , PendingSeed(~id, theirEc, theirKh, myCt, ~mySs, theirCtHash, theirSs) ]
+  --[ Less(theirEc, myEc)
+    , Seeded(~id, number, okm) ]->
+  [ !SeededRecord(~id, <~ecSk, ~seed, chain(okm)>) ]
+
+rule Show_number_as_lower:
+  [ !Peer(~id, <myEc, myKh>, <theirEc, theirKh>) ]
+  --[ Less(myEc, theirEc) ]->
+  [ !Number(~id, h(<'safety/v2', <myEc, myKh>, <theirEc, theirKh>>)) ]
+
+rule Show_number_as_higher:
+  [ !Peer(~id, <myEc, myKh>, <theirEc, theirKh>) ]
+  --[ Less(theirEc, myEc) ]->
+  [ !Number(~id, h(<'safety/v2', <theirEc, theirKh>, <myEc, myKh>>)) ]
+
+rule Compare_numbers:
+  [ !Number(~idA, number), !Number(~idB, number) ]
+  --[ Neq(~idA, ~idB)
+    , Compared(~idA, ~idB, number) ]->
+  [ ]
+
+rule Reveal_ec:
+  [ !Identity(~id, ~ecSk, ~seed) ] --[ RevealEC(~id) ]-> [ Out(~ecSk) ]
+
+rule Reveal_seed:
+  [ !Identity(~id, ~ecSk, ~seed) ] --[ RevealSeed(~id) ]-> [ Out(~seed) ]
+
+rule Reveal_record:
+  [ !SeededRecord(~id, record) ] --[ RevealRecord(~id) ]-> [ Out(record) ]
+
+lemma exec_three_transfers:
+  exists-trace
+  "Ex idA idB n okm kA kB kemidA kemidB #ea #eb #da #db #sa #sb #c.
+      Encapsulated(idB, kB, kemidB) @ eb & Encapsulated(idA, kA, kemidA) @ ea
+    & Decapsulated(idA, kB) @ da & Decapsulated(idB, kA) @ db
+    & Seeded(idA, n, okm) @ sa & Seeded(idB, n, okm) @ sb
+    & Compared(idA, idB, n) @ c
+    & #eb < #ea & #ea < #da & #da < #sa & #sa < #db & #db < #sb
+    & not (Ex id #r. RevealEC(id) @ r)
+    & not (Ex id #r. RevealSeed(id) @ r)
+    & not (Ex id #r. RevealRecord(id) @ r)"
+
+lemma exec_crossed_offers:
+  exists-trace
+  "Ex idA idB n okm kA kB kemidA kemidB #ea #eb #da #db #sa #sb #c.
+      Encapsulated(idA, kA, kemidA) @ ea & Encapsulated(idB, kB, kemidB) @ eb
+    & Decapsulated(idA, kB) @ da & Decapsulated(idB, kA) @ db
+    & Seeded(idA, n, okm) @ sa & Seeded(idB, n, okm) @ sb
+    & Compared(idA, idB, n) @ c
+    & #ea < #eb & #eb < #da & #da < #db & #db < #sa & #sa < #sb
+    & not (Ex id #r. RevealEC(id) @ r)
+    & not (Ex id #r. RevealSeed(id) @ r)
+    & not (Ex id #r. RevealRecord(id) @ r)"
+
+lemma exec_ciphertext_before_offer:
+  exists-trace
+  "Ex idA idB n okm kA kB kemidA kemidB #ea #eb #da #db #sa #sb #c.
+      Encapsulated(idB, kB, kemidB) @ eb & Decapsulated(idA, kB) @ da
+    & Encapsulated(idA, kA, kemidA) @ ea & Decapsulated(idB, kA) @ db
+    & Seeded(idA, n, okm) @ sa & Seeded(idB, n, okm) @ sb
+    & Compared(idA, idB, n) @ c
+    & #eb < #da & #da < #ea & #ea < #sa & #sa < #db & #db < #sb
+    & not (Ex id #r. RevealEC(id) @ r)
+    & not (Ex id #r. RevealSeed(id) @ r)
+    & not (Ex id #r. RevealRecord(id) @ r)"
+
+lemma exec_lost_last_transfer:
+  exists-trace
+  "Ex idA idB n okm kA kB kemidA kemidB #ea #eb #da #sa #c.
+      Encapsulated(idB, kB, kemidB) @ eb & Encapsulated(idA, kA, kemidA) @ ea
+    & Decapsulated(idA, kB) @ da
+    & Seeded(idA, n, okm) @ sa
+    & Compared(idA, idB, n) @ c
+    & not (Ex k #r. Decapsulated(idB, k) @ r)
+    & not (Ex m o #r. Seeded(idB, m, o) @ r)
+    & not (Ex id #r. RevealEC(id) @ r)
+    & not (Ex id #r. RevealSeed(id) @ r)
+    & not (Ex id #r. RevealRecord(id) @ r)"
+
+lemma encapsulated_secret [reuse]:
+  "All idA idB ec kem k #e #c #j.
+      Encapsulated(idA, k, kem) @ e & Created(idB, ec, kem) @ c & K(k) @ j
+    ==> (Ex #r. RevealSeed(idB) @ r)
+      | (Ex #r. RevealRecord(idB) @ r)"
+
+lemma root_secrecy_compared:
+  "All idA idB n okm #c #s #k.
+      Compared(idA, idB, n) @ c & Seeded(idA, n, okm) @ s & K(okm) @ k
+    ==> (Ex #r. RevealSeed(idA) @ r)
+      | (Ex #r. RevealSeed(idB) @ r)
+      | (Ex #r. RevealRecord(idA) @ r)
+      | (Ex #r. RevealRecord(idB) @ r)"
+
+lemma root_secrecy_compared_peer_seed_only:
+  "All idA idB n okm #c #s #k.
+      Compared(idA, idB, n) @ c & Seeded(idA, n, okm) @ s & K(okm) @ k
+    ==> (Ex #r. RevealSeed(idB) @ r)
+      | (Ex #r. RevealRecord(idB) @ r)"
+
+lemma root_secrecy_compared_classical:
+  "All idA idB n okm #c #s #k.
+      Compared(idA, idB, n) @ c & Seeded(idA, n, okm) @ s & K(okm) @ k
+    ==> (Ex id #r. RevealEC(id) @ r)
+      | (Ex id #r. RevealRecord(id) @ r)"
+
+lemma root_held_only_by_compared_peer:
+  "All idA idB idX n m okm #c #s #t.
+      Compared(idA, idB, n) @ c & Seeded(idA, n, okm) @ s & Seeded(idX, m, okm) @ t
+    ==> (idX = idA | idX = idB) & m = n"
+
+lemma agreement_compared_without_substitution:
+  "All idA idB n okmA okmB kA kB kemA kemB #c #s #t #ea #eb #da #db.
+      Compared(idA, idB, n) @ c & Seeded(idA, n, okmA) @ s & Seeded(idB, n, okmB) @ t
+    & Encapsulated(idA, kA, kemA) @ ea & Decapsulated(idB, kA) @ db
+    & Encapsulated(idB, kB, kemB) @ eb & Decapsulated(idA, kB) @ da
+    ==> okmA = okmB"
+
+lemma substituted_reply_breaks_agreement:
+  exists-trace
+  "Ex idA idB n okmA okmB kB kemB kX #c #s #t #eb #da #d #k.
+      Compared(idA, idB, n) @ c & Seeded(idA, n, okmA) @ s & Seeded(idB, n, okmB) @ t
+    & Encapsulated(idB, kB, kemB) @ eb & Decapsulated(idA, kB) @ da
+    & Decapsulated(idB, kX) @ d & K(kX) @ k
+    & not (okmA = okmB)
+    & (All id ec kem #i. Created(id, ec, kem) @ i ==> id = idA | id = idB)
+    & not (Ex id #r. RevealEC(id) @ r)
+    & not (Ex id #r. RevealSeed(id) @ r)
+    & not (Ex id #r. RevealRecord(id) @ r)"
+
+/* Expected to be falsified on v5 (the seeded record keeps the seed): README, "Lemmas" */
+lemma k2_forward_secrecy:
+  "All idA idB n okm #c #s #t #k.
+      Compared(idA, idB, n) @ c & Seeded(idA, n, okm) @ s & Seeded(idB, n, okm) @ t & K(okm) @ k
+    ==> (Ex #r. RevealSeed(idA) @ r)
+      | (Ex #r. RevealSeed(idB) @ r)
+      | (Ex #r. RevealRecord(idA) @ r & (#r < #s | #r < #t))
+      | (Ex #r. RevealRecord(idB) @ r & (#r < #s | #r < #t))"
+
+end
