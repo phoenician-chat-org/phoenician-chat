@@ -92,7 +92,7 @@ export function createScreenHtml({ strings, colors, mark, lengths, state, tor })
   .field-row { display: flex; align-items: center; gap: 4px; }
   .field { flex: 1; padding: 10px 4px 8px; border-bottom: 2px solid ${c['text-dim']}; color: ${c['text-dim']}; font-size: 18px; }
   .field.focused { border-bottom-color: ${c.accent}; }
-  .button { padding: 10px 16px; border-radius: 4px; background: ${c.surface}; border: 1px solid ${c.border}; color: ${c.text}; font-weight: 500; letter-spacing: 0.04em; text-align: center; text-transform: uppercase; }
+  .button { padding: 10px 16px; border-radius: 4px; background: ${c.surface}; border: 1px solid ${c.border}; color: ${c.text}; font-weight: 500; letter-spacing: 0.04em; text-align: center; }
   .switch-row { display: flex; align-items: center; padding: 10px 0; }
   .switch-row .state { font-weight: 700; padding: 0 12px 0 6px; }
   .state.on { color: ${c.success}; }

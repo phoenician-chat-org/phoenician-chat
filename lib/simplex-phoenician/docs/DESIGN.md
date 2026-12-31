@@ -63,6 +63,15 @@ therefore frees every string `libsimplex` returns with the `free` found in
 `scripts/smoke-electron.mjs`, run by `scripts/check-linux-packages.sh`,
 loads the packaged addon in Electron.
 
+**No `/sql` command in Electron.** PartitionAlloc also reserves the lowest
+4 GB of the address space. A `/sql` query hands SQLite a Haskell callback,
+for which GHC's runtime needs memory in that range; it finds none, searches
+for seconds and then aborts the whole process (`alloc_adjustor_chunk: failed
+to allocate`). Plain Node and Android are not affected, so only a test in
+Electron shows it: `scripts/smoke-electron.mjs` calls `hasConnections()` for
+this reason. `receiveQueues()` still uses `/sql` and must not be called in
+Electron.
+
 ### Key handshake as text
 
 SimpleX has no custom packet type, but one text message holds a key text
@@ -384,6 +393,7 @@ driver uses nothing else. A change to one goes into the other.
 | `rejectRequest(requestId)` | — | The requester is not told. |
 | `deleteContact(contactId)` | — | |
 | `contactIds()` | `[contactId]` | The contacts that are connected and ready. |
+| `hasConnections()` | `true` or `false` | Whether the database holds any connection: a contact, an invitation, a pending connect or the address. Read from the chat list and the address, not with `/sql` ("No `/sql` command in Electron"). SimpleX's own "Ask SimpleX Team" entry and the note folder have no connection and don't count; a full page of 20 chats counts as `true`. The driver asks it while no relay is connected. |
 | `receiveQueues()` | one entry per active receive queue | For the notifier only ("The notifier client"). |
 | `sendText(contactId, text)` | `{ itemId }` | Throws when the contact is not ready or the text is too long. |
 | `deleteItem(contactId, itemId)` | — | Removes an item from SimpleX's local history. |
@@ -503,6 +513,8 @@ upgrade re-runs the native and live tests.
   `TRANSPORT`, …) and puts it in the message, so a report can tell "Tor
   reaches nothing" from "the relay refused us". `brokerAddress` is left out:
   it names the relay, which may be the user's own server.
+  For `NETWORK`, `TIMEOUT` and `HOST` the driver replaces the message with
+  plain words and keeps the reason in it (`relayUnreached`).
 - **Completion.** `contactConnecting`, then `contactConnected`, on both sides.
   `contact.contactId` is the local id. `contact.activeConn.connId` equals the
   `pccConnId` from the connect or the invitation. No separate
@@ -718,6 +730,15 @@ in the engine's driver contract ("Driver contract" in its design doc).
 - `connected` becomes `linked { pending, ref, fields: { simplexContactId,
   simplexConnId: null } }`, `ready` becomes `reachable` (never false), and
   `request` carries `view: { requestId }`. `online` passes through at once.
+  With no relay connected, the driver reads `hasConnections()` after
+  `reconcile`, after a relay is lost and after a contact is removed, and
+  sends `online { online: false, idle: true }` when there is none: SimpleX
+  opens no relay connection for an empty profile, so `online` never comes.
+  Making an address, invitation or connection ends `idle` first. A count it
+  can't read is never idle. After a request that failed (the own link
+  aside) it doesn't report `idle` again until a relay connects or a request
+  succeeds, because "nothing to connect to" would hide the failure. It is one read and no write, the same on every
+  unlock.
   Every peer event waits in one ordered queue that opens a turn after
   `reconcile` resolves, because SimpleX can deliver stored items while it
   starts.

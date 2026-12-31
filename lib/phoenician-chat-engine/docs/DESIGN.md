@@ -198,7 +198,7 @@ stored items while it starts buffers them; the suite checks it.
 
 | Event | Payload | Notes |
 |---|---|---|
-| `online` | `{ online }` | |
+| `online` | `{ online, idle? }` | `idle: true` with `online: false`: the driver has started and has nothing to connect to yet. Left out or `false`: it is connecting |
 | `request` | `{ request, view }`; `view` is the front end's fields | `{ publicKey }` on Tox, `{ requestId }` on SimpleX |
 | `linked` | `{ pending, ref, fields }` | binds a pending handle to a ref; Tox knows its ref at once and never sends it |
 | `reachable` | `{ ref, reachable, fields? }` | on Tox, `fields` clears `toxRequestAddress` when the peer comes up; SimpleX never reports `false` |
@@ -2656,11 +2656,12 @@ them) and `pastedBridges` (the holder the provider reads, from
   never opens; one while the engine starts closes each driver as its start
   returns and ends the chat. The path reads tor's state only, never the
   unlock outcome. `test/terminal/halves.test.mjs` runs the four cases.
-- **Connected via Tor** needs tor itself to run: `networkStatus()` carries
+- **Connected** over Tor needs tor itself to run: `networkStatus()` carries
   `torRunning` (the provider's `status().running`), and the renderer's dot
   and "Connected" words require `online` and `torRunning !== false`, so a
   tor that exits after the start does not read as connected while the
-  drivers still report online.
+  drivers still report online. With several networks the first line shows
+  Tor's own state ("Each network's connection state").
 - **A fresh port at each start and each restart.** The provider picks its
   port in `start()` and `restart()` (`pickPort`, `freeLoopbackPort` by
   default) and reports it as `status().port`. After a successful start the
@@ -2924,6 +2925,10 @@ code does and nothing about being hidden or anonymous: `TOR_WORDS` in
   word. The hint differs by design: the Android one says the line is saved
   under a key the phone releases only while unlocked.
 - No unit test runs the Kotlin; its behaviour is checked on a device.
+- With several networks, the top bar's status line in the Tor half is Tor's
+  own state (`TOR_LINE_WORDS`, "Each network's connection state"). The rest
+  of this item is the line in the direct half and in a build with one
+  network, which has no second line to carry the network's state.
 - The top bar's status line carries the half in its own words
   (`ROUTE_WORDS`): "Connected via Tor" or "Connected without Tor", and
   "Connecting via Tor…" or "Connecting without Tor…" before it is online; a
@@ -3834,9 +3839,38 @@ button. Tests: `test/desktop/renderer-chat-menu.test.mjs`, the menu case in
 
 ### Each network's connection state
 
-The top bar has two lines. The first is the overall status as it was
-before: "Connected" (with its route) once any network is online, else
-"Connecting…", and "Not connected" after a failed tor. With more than one
+The top bar has two lines. In the direct half, and with one network, the
+first is the overall status: "Connected" (with its route) once any network
+is online, else "Connecting…", and "Not connected" after a failed tor.
+
+In the Tor half with several networks the first line and its dot are Tor's
+own state (`torState()`, `TOR_LINE_WORDS`), since each network has its own
+on the second line. An overall status there said "Connecting via Tor…" with
+Tor up, whenever SimpleX had nothing to connect to and Tox was still
+looking for the network, which read as SimpleX going around Tor.
+
+| Line | When |
+|---|---|
+| Connecting to Tor… | tor is starting or restarting, or the device has no connection |
+| Connected to Tor | tor has bootstrapped, or a network is online over it |
+| Connected to a Tor bridge | the same, with the built-in tor running a bridge |
+| Not connected to Tor | tor failed to start or stopped, or nothing answers at the proxy |
+
+The add-contact buttons follow the same state (`canReachNetwork()`), so the
+line and the buttons can't disagree. Two limits:
+
+- tor's bootstrap percentage stays at 100 after its connection is lost, and
+  with no ControlPort nothing it logs says so: with its connections cut for
+  100 s it wrote only path errors, different ones for a silent and a refused
+  connection. The renderer therefore also reads `navigator.onLine` in the
+  Tor half (`deviceOffline()`), at the overview poll. That sees a device
+  with no connection, not a router without internet. Android is left out:
+  its WebView needs `ACCESS_NETWORK_STATE` to know, which the app doesn't
+  hold. A network that is online outweighs it. In the cases it misses, the line stays
+  "Connected to Tor" while each network says "Connecting…" once it notices.
+- With your own Tor, the app knows only that something answers at the proxy.
+
+With more than one
 network, the second line (`networkLine()`) lists every network with a dot
 and one of `NETWORK_STATE_WORDS`: "Connected" (green dot), "Connecting…"
 (grey), "Failed to Connect" (grey dot, red words, because the network tried
@@ -3845,7 +3879,17 @@ and stopped) and "Disabled" (grey: switched off on the Networks screen,
 connected · Tox connecting…") read as confusing on the phone. "Failed" is the engine's lane failure (`transports()`'s
 `running: false`), which the host passes as `failed` in the overview and in
 the `online` event's `transports`; a failed tor marks every network failed.
-The drivers give only a yes or no (Tox's self connection, SimpleX's relay
+"Ready" (green dot, since it can be used) is a network that has started and
+has nothing to connect to: SimpleX opens a relay connection only once the profile has a contact,
+an invitation or an address, so an empty profile would otherwise say
+"Connecting…" for good. The driver reports it as `idle` on `online`,
+the engine keeps it per lane (`transports()`'s `idle`), and the host sends
+`idle: true` per transport, and at the top level once every running network
+is idle (`engine.nothingToConnect`): then the overall status says "Ready"
+too, also with a green dot, where the first line shows it.
+Neither line says "Ready" while tor is starting, stopped or failed, or while
+nothing answers at the proxy (`routeUp()`).
+The drivers give only a yes or no otherwise (Tox's self connection, SimpleX's relay
 connection), so there is no bootstrap percent. Since the narrow top bar is
 hidden with a chat open, the conversation itself carries the state of its
 own network: `networkWaitNote(id)` adds a `.net-wait` line under the head
@@ -3933,7 +3977,22 @@ conversation only:
   address" get Copy and Share buttons.
 - `address` without `addById`: "My address" (`myAddress`), in the add dialog
   or, with one network, in the sidebar.
-- `presence`: the dot follows `online`; without it `ready`. Without
+- `presence`: the dot follows `online`. Without it (SimpleX) nobody can tell
+  whether the contact is online, so the dot is grey until a message or an
+  image arrives from them in this unlock, then green until the lock. It used
+  to follow `ready`, which stays true for good once the handshake is done, so
+  every SimpleX contact read as online. The host keeps who was heard in
+  memory, keyed by the session object (`heardBySession`), and passes `heard`
+  in the contact and member views: nothing is written, a lock drops it, no
+  profile sees another's, and a window recreated while unlocked (Android)
+  still shows it. Nothing is sent to the contact. A message that waited on
+  the relay counts when it arrives, so green means "heard from since this
+  unlock", not "online now". A contact with two routes follows both rules
+  and is green when either holds: online on Tox, whichever route is the
+  primary (`onlineOnSecondRoute` in the contact view when Tox is the second
+  one), or heard over SimpleX in this unlock. A message that came over a
+  route with presence doesn't count as heard, so a contact who wrote over
+  Tox and left is grey. Without
   presence, a contact with `connected: false` reads "link not used yet" and
   gets a "waiting for them to use the link" banner; a contact without keys
   gets a waiting banner worded by `presence`.
@@ -7896,7 +7955,10 @@ frame pinned to a route that is not reachable stays queued for it, like a
 while it waits it holds the entries behind it in that contact's queue, as
 any pinned head does. A handshake that arrives on the second route is
 ignored. `presence`, `ready` and `connected` come from the primary lane
-only; the second lane reports nothing about the peer to the front end.
+only. A second lane with `presence` emits `routePresence { contactId }` when
+it gains or loses the contact, and the view has `onlineOnSecondRoute: true`
+while it reaches them. The desktop and Android dot is the only reader:
+the words, banners and calls still follow the primary.
 
 ### Send policy
 
@@ -8351,6 +8413,32 @@ How it behaves:
   to do the same. A network with `address` and without `addById` also has
   "My <label> ID" for its long-term address, whose hint names the network's
   button and "One-Time Code" (`oneTimeLinkHintWords`).
+- **One add-contact window and one call at a time.** Every add-contact
+  opener runs through `oneContactFlow`, which ignores a press while a flow is
+  open, on any network. The address window opens at once with a spinner and
+  "Contacting the <label> relay…" (`contactingRelayWords`), then shows the
+  address or the error in the same window; a form shows its wait on its
+  submit button. The window can't be closed until the call answers or fails:
+  Close, Cancel and the backdrop do nothing until then, so there is never a
+  wait without an indicator, or a result that arrives after its window has
+  gone. The call isn't cancelled instead because libsimplex can't take a
+  request back, and an invitation could still be made. The app sets no limit
+  of its own: libsimplex gives up on a relay that doesn't answer (22.5 s
+  measured for an address, an invitation and a connect, direct and through a
+  SOCKS proxy).
+- **No add-contact call before Tor is up.** Until the bundled Tor has
+  bootstrapped, libsimplex refuses a link at once with `BROKER NETWORK`. The
+  buttons that reach a network (the add-contact openers, a contact form's
+  submit, Accept on a request or a route offer) are disabled while
+  `canReachNetwork()` is false: no network connected, and tor starting,
+  stopped or failed, or nothing answering at the proxy. Both networks'
+  openers follow it, because they share the route. Decline stays enabled.
+  No text explains it: the status line already says "Connecting to Tor…"
+  or "Not connected to Tor". The
+  10 s overview poll enables them again, together with that line, or an
+  `online` event does when a network connects first. A direct route has no
+  bootstrap, so nothing is disabled there. A form reopened with a scan
+  during startup (Android) keeps its code, and its submit waits.
 - **Use Contact Code: Scan QR or Enter Manually.** Where the native scanner
   exists (`state.nativeScanner`, the Android shell), Use Contact Code opens
   a second dialog with "Scan QR", "Enter Manually" and Cancel

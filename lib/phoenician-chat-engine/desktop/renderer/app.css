@@ -166,6 +166,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 2.2rem; back
 }
 .modal.unlock-progress { text-align: center; }
 .unlock-spinner { width: 2.2rem; height: 2.2rem; margin: 0.2rem auto; border: 3px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: btn-spin 900ms linear infinite; }
+.address-view { display: contents; }
 .unlock-stage { margin: 0; font-size: 1.05rem; color: var(--text); }
 .unlock-bar { width: 100%; height: 0.5rem; margin: 0; accent-color: var(--accent); }
 .unlock-bar[hidden], .unlock-progress [hidden] { display: none; }
